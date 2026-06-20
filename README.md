@@ -11,6 +11,16 @@ The site is designed as a client-facing personal profile: it introduces David's 
 - Describe AI engineering interests in general terms without disclosing protected client or Elixirr Digital IP.
 - Keep mathematical background visible under a clear "Past Life As A Mathematician" heading.
 
+## Planned Overhaul (2026)
+
+A restructure is planned (not yet implemented). The site will open with a three-way top navigation:
+
+- **Work** — current professional work and what David is building.
+- **Thoughts** — blog posts and essays (e.g. "Undervalued Is Just a Price", a thesis on the tech labour market and the undervaluation of young AI builders).
+- **Past** — the mathematical career: publications, seminars, workshops, and notes (the current "Past Life As A Mathematician" archive moves here).
+
+Intent: separate live work, written thinking, and the mathematical archive into three clean lanes instead of one long scroll. Do not implement until David gives the go-ahead.
+
 ## Project Structure
 
 ```text
