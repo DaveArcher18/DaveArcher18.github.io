@@ -194,7 +194,8 @@ img {
 
 .nav-links a:hover,
 .nav-links a:focus-visible,
-.nav-links a.active {
+.nav-links a.active,
+.nav-links a[aria-current="page"] {
     border-color: rgba(255, 255, 255, 0.3);
     background: rgba(255, 255, 255, 0.12);
     color: #FFFFFF;
@@ -611,6 +612,90 @@ h3 {
 .site-footer a {
     font-weight: 700;
     text-decoration: none;
+}
+
+.page-hero {
+    grid-template-columns: 1fr;
+    padding: 3.6rem 0 4.4rem;
+}
+
+.page-hero h1 {
+    font-size: clamp(2.3rem, 5vw, 4.2rem);
+}
+
+main > .section:last-child {
+    padding-bottom: 5rem;
+}
+
+.post {
+    max-width: 760px;
+}
+
+.post-body p {
+    margin: 0 0 1.3rem;
+    font-size: 1.06rem;
+}
+
+.post-body h2 {
+    margin: 2.6rem 0 1.1rem;
+    font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+}
+
+.cite {
+    line-height: 0;
+}
+
+.cite a {
+    padding: 0 0.1em;
+    color: var(--accent);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.cite a:hover,
+.cite a:focus-visible {
+    color: var(--accent-strong);
+}
+
+.post-sources {
+    margin-top: 3.5rem;
+    border-top: 1px solid var(--line);
+    padding-top: 2rem;
+}
+
+.post-sources h2 {
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+}
+
+.post-sources ol {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.post-sources li:target {
+    color: var(--text);
+}
+
+.post-back {
+    margin-top: 2.5rem;
+}
+
+.post-back a {
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.footer-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
 }
 
 @media (max-width: 940px) {

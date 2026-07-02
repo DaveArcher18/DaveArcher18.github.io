@@ -11,23 +11,25 @@ The site is designed as a client-facing personal profile: it introduces David's 
 - Describe AI engineering interests in general terms without disclosing protected client or Elixirr Digital IP.
 - Keep mathematical background visible under a clear "Past Life As A Mathematician" heading.
 
-## Planned Overhaul (2026)
+## Site Structure (2026 Overhaul)
 
-A restructure is planned (not yet implemented). The site will open with a three-way top navigation:
+The site is split into three lanes behind a shared top navigation (implemented from the planned "Work | Thoughts | Past" overhaul):
 
-- **Work** — current professional work and what David is building.
-- **Thoughts** — blog posts and essays (e.g. "Undervalued Is Just a Price", a thesis on the tech labour market and the undervaluation of young AI builders).
-- **Past** — the mathematical career: publications, seminars, workshops, and notes (the current "Past Life As A Mathematician" archive moves here).
-
-Intent: separate live work, written thinking, and the mathematical archive into three clean lanes instead of one long scroll. Do not implement until David gives the go-ahead.
+- **Work** (`index.html`) — current professional work: hero, AI Engineering, How I Work, and Contact.
+- **Thoughts** (`thoughts.html`) — blog posts and essays; individual posts live under `thoughts/`. First post: "Talent Arbitrage in the Agentic Age".
+- **Past** (`past.html`) — the mathematical career: publications, seminars, workshops, writing and notes, and conferences (the former "Past Life As A Mathematician" archive, moved wholesale).
 
 ## Project Structure
 
 ```text
 .
-|-- index.html          # Static page structure, content, and metadata
-|-- styles.css          # Responsive styling and visual system
-|-- script.js           # Minimal progressive enhancement
+|-- index.html          # Work: hero, AI engineering, how I work, contact
+|-- thoughts.html       # Thoughts: essay index
+|-- thoughts/           # Individual essay pages
+|   `-- talent-arbitrage.html
+|-- past.html           # Past: mathematical archive
+|-- styles.css          # Responsive styling and visual system (shared)
+|-- script.js           # Minimal progressive enhancement (shared)
 |-- favicon.ico         # Site icon
 |-- assets/
 |   |-- corporate_me.png
@@ -38,13 +40,14 @@ Intent: separate live work, written thinking, and the mathematical archive into 
 
 ## Main Sections
 
-- **Hero**: current role and professional introduction.
-- **AI Engineering**: general areas of current work and interest.
-- **How I Work**: communication, ownership, collaboration, and adaptability.
-- **Past Life As A Mathematician**: publications, seminars, and workshop organisation.
-- **Writing And Notes**: public PDFs, thesis work, and informal mathematical writing.
-- **Conferences And Workshops**: selected mathematical events attended.
-- **Contact**: email and public profile links.
+- **Work / Hero**: current role and professional introduction.
+- **Work / AI Engineering**: general areas of current work and interest.
+- **Work / How I Work**: communication, ownership, collaboration, and adaptability.
+- **Work / Contact**: email and public profile links.
+- **Thoughts**: essays on AI engineering and the tech industry, with cited sources.
+- **Past / Publications And Seminars**: publications, seminars, and workshop organisation.
+- **Past / Writing And Notes**: public PDFs, thesis work, and informal mathematical writing.
+- **Past / Conferences And Workshops**: selected mathematical events attended.
 
 ## Running Locally
 
@@ -70,7 +73,8 @@ php -S localhost:8000
 
 ## Editing Guidance
 
-- Update visible content in `index.html`.
+- Update visible content in the relevant HTML page (`index.html`, `thoughts.html`, `past.html`, or a post under `thoughts/`).
+- New essays: copy the structure of `thoughts/talent-arbitrage.html` and add the post to the list in `thoughts.html`.
 - Update styling in `styles.css`.
 - Keep `script.js` minimal; the site should remain usable without JavaScript.
 - Keep client and employer work general and non-confidential.
