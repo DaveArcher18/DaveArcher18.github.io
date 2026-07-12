@@ -41,6 +41,13 @@
   --drift-duration: 240s;
   --ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
 
+  /* hero wing texture intensities -- calm idle baseline for now (matches
+     CALM_BASELINE in assets/js/hero-intensity.js). A later slice samples
+     that pure function on a throttled rAF tick and writes live values here;
+     this sheet only needs to know the resting default. */
+  --ai-strength: 0.18;
+  --maths-strength: 0.18;
+
   /* quiet header: the header floats over the field (position: fixed, see
      below) rather than pushing it down, so the field-stage genuinely gets
      the full 88-92% share of the viewport the spec asks for. Pages whose
@@ -134,6 +141,11 @@
   height: 60svh;
   overflow: hidden;
   background: var(--surface-void);
+  /* Three full-height sibling regions side by side on desktop. On mobile
+     .field-column is not rendered at all (display: none, below) so the
+     disc is the flex container's only item and naturally fills 100%. */
+  display: flex;
+  align-items: stretch;
 }
 
 @media (min-width: 641px) {
@@ -145,6 +157,153 @@
        at ordinary laptop/desktop heights (locked-decision viewports
        1280x800 and 1440x900). */
     height: 88svh;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* hero disc + flanking columns                                           */
+/* ---------------------------------------------------------------------- */
+
+/* Mathematics (left) and AI Engineering (right). Real, full-height,
+   full-width-of-their-share links -- the same element the pointer/keyboard
+   intensity states (next slice) apply to, not a decorative overlay. Not
+   rendered on mobile at all: Mathematics/AI Engineering stay reachable
+   there via the plain stacked .intro-links list instead. */
+.field-column {
+  display: none;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--ink-soft);
+  transition: color 0.2s var(--ease-standard);
+}
+
+.field-column:hover,
+.field-column:focus-visible {
+  color: var(--ink);
+}
+
+@media (min-width: 641px) {
+  .field-column {
+    display: flex;
+    flex: 1 1 0;
+  }
+}
+
+.field-column__texture {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.field-column__label {
+  position: relative;
+  z-index: 1;
+  max-width: 14ch;
+  text-align: center;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+/*
+  Mathematics texture -- a quiet chalk-dust/blackboard-grain ground: a
+  faint scattered grain (layered small radial-gradient specks at different
+  scales/offsets so it doesn't tile visibly) plus two faint arc fragments
+  suggesting erased, half-rubbed-out handwriting. Texture only -- no
+  legible symbols. Achromatic (ink/hairline tokens only, same as the rest
+  of the vestibule's non-colour surfaces) and static -- no animation.
+*/
+.field-column__texture--chalk {
+  opacity: var(--maths-strength);
+  background-image:
+    radial-gradient(circle at 15% 22%, var(--ink-soft) 0, transparent 1.6px),
+    radial-gradient(circle at 62% 12%, var(--ink-soft) 0, transparent 1.2px),
+    radial-gradient(circle at 38% 68%, var(--ink-soft) 0, transparent 1.4px),
+    radial-gradient(circle at 82% 54%, var(--ink-soft) 0, transparent 1.1px),
+    radial-gradient(circle at 8% 84%, var(--ink-soft) 0, transparent 1.3px),
+    radial-gradient(circle at 70% 88%, var(--ink-soft) 0, transparent 1.2px),
+    radial-gradient(circle at 46% 40%, var(--ink-soft) 0, transparent 1px);
+  background-size:
+    210px 210px, 160px 160px, 240px 240px, 190px 190px, 260px 260px, 175px 175px, 130px 130px;
+  background-position:
+    0 0, 55px 25px, 95px 70px, 140px 15px, 15px 110px, 70px 140px, 100px 40px;
+}
+
+.field-column__texture--chalk::before,
+.field-column__texture--chalk::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid transparent;
+}
+
+/* Two rubbed-out arc fragments -- only one edge of each circle is drawn
+   (the rest transparent), then rotated, so the result reads as a stray
+   curved chalk stroke rather than a ring or a letterform. */
+.field-column__texture--chalk::before {
+  width: 180px;
+  height: 70px;
+  top: 24%;
+  left: -35px;
+  transform: rotate(-16deg);
+  border-top-color: var(--hairline);
+}
+
+.field-column__texture--chalk::after {
+  width: 130px;
+  height: 130px;
+  bottom: 14%;
+  right: -30px;
+  transform: rotate(24deg);
+  border-bottom-color: var(--hairline);
+  border-left-color: var(--hairline);
+}
+
+/*
+  AI Engineering texture -- fine, precise, achromatic panel-seam linework:
+  a diagonal seam and an orthogonal grid at a much finer pitch than the
+  Mathematics chalk-grid, reading as brushed machined plates rather than
+  graph paper. Achromatic and static, same as the chalk texture above.
+*/
+.field-column__texture--panel {
+  opacity: var(--ai-strength);
+  background-image:
+    repeating-linear-gradient(135deg, var(--hairline) 0, var(--hairline) 1px, transparent 1px, transparent 46px),
+    repeating-linear-gradient(45deg, var(--hairline-soft) 0, var(--hairline-soft) 1px, transparent 1px, transparent 46px),
+    repeating-linear-gradient(var(--hairline-soft) 0, var(--hairline-soft) 1px, transparent 1px, transparent 96px),
+    repeating-linear-gradient(90deg, var(--hairline-soft) 0, var(--hairline-soft) 1px, transparent 1px, transparent 72px);
+}
+
+/* The disc -- center region, clearly the largest single element (~56% of
+   the hero's width on desktop). Full-height, real link to the instrument
+   shell; the same element the pointer/keyboard intensity states (next
+   slice) apply to. */
+.field-disc {
+  position: relative;
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* Soft radial fade: the engraving (placeholder svg or, once mounted,
+     the live canvas) thins out and dissolves toward the circumference
+     into the surrounding void rather than stopping at a hard edge.
+     `closest-side` keeps the fade circular even though the disc's own
+     box is taller than it is wide on desktop. Approximated with CSS here;
+     the canvas's own detail/opacity fading toward calm is next slice's
+     job (assets/js/hero-intensity.js wiring). */
+  -webkit-mask-image: radial-gradient(circle closest-side at center, #000 0%, #000 52%, transparent 84%);
+  mask-image: radial-gradient(circle closest-side at center, #000 0%, #000 52%, transparent 84%);
+}
+
+@media (min-width: 641px) {
+  .field-disc {
+    flex: 0 1 56%;
   }
 }
 
@@ -177,8 +336,9 @@
 
 /* Slice B: live canvas, mounted by assets/js/landing.js only after the
    guilloché controller has successfully initialised. It occupies the same
-   box as .field-placeholder and is purely decorative to assistive tech —
-   the .field-entrance link below remains the section's only real control. */
+   box as .field-placeholder (inside .field-disc) and is purely decorative
+   to assistive tech — .field-disc itself remains the section's only real
+   control for that region. */
 .field-canvas {
   position: absolute;
   inset: 0;
@@ -187,33 +347,6 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-}
-
-.field-entrance {
-  position: absolute;
-  left: 1.4rem;
-  bottom: 1.4rem;
-  z-index: 2;
-  display: inline-block;
-  padding: 0.35rem 0.1rem;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
-  transition: color 0.2s var(--ease-standard);
-}
-
-.field-entrance:hover,
-.field-entrance:focus-visible {
-  color: var(--ink);
-}
-
-@media (max-width: 640px) {
-  .field-entrance {
-    left: 1.1rem;
-    bottom: 1.1rem;
-    font-size: 0.72rem;
-  }
 }
 
 /* ---------------------------------------------------------------------- */
@@ -263,121 +396,36 @@
 }
 
 /* ---------------------------------------------------------------------- */
-/* wings                                                                   */
+/* intro-links — mobile-only plain stacked list                           */
+/* Hidden on desktop (>=641px), where Mathematics/AI Engineering are       */
+/* already always-present real destinations inside the hero itself (see   */
+/* .field-column above). On mobile the hero collapses to just the disc,   */
+/* so these stay reachable as ordinary links, not styled as cards.        */
 /* ---------------------------------------------------------------------- */
 
-.wings {
-  margin-top: clamp(2.6rem, 6vh, 3.6rem);
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1px;
-  background: var(--hairline);
-  border: 1px solid var(--hairline);
-}
-
-@media (min-width: 641px) {
-  .wings {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.wing {
-  position: relative;
+.intro-links {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  padding: clamp(1.8rem, 3.6vw, 2.6rem);
-  background: var(--surface-raised);
-  transition: background 0.2s var(--ease-standard);
-}
-
-.wing:hover,
-.wing:focus-visible {
-  background: color-mix(in srgb, var(--surface-raised) 82%, var(--ink) 4%);
-}
-
-.wing__label {
+  margin-top: clamp(2rem, 5vh, 2.8rem);
   font-family: var(--serif);
-  font-weight: 500;
-  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
-  letter-spacing: -0.01em;
+  font-size: 1.05rem;
+}
+
+.intro-links a {
+  color: var(--ink-soft);
+  transition: color 0.2s var(--ease-standard);
+}
+
+.intro-links a:hover,
+.intro-links a:focus-visible {
   color: var(--ink);
 }
 
-.wing__meta {
-  font-size: 0.92rem;
-  color: var(--ink-muted-on-raised);
-  max-width: 34ch;
-  line-height: 1.5;
-}
-
-/*
-  Mathematics side — void blackboard / paper / mechanical-textile hint.
-  A fine chalk-grid ground, a dashed inset frame reading as a stitched or
-  bound page edge, and a genuine (not decorative-pseudo-math) small piece
-  of notation — the bounded derived category 𝔻ᵇ(𝔸) — set quietly in the
-  corner the way a mathematician annotates a page, not as a logo.
-  Content is anchored to the top of the tile, the way chalk text starts at
-  the top of a board.
-*/
-.wing--maths {
-  justify-content: flex-start;
-  background-image:
-    linear-gradient(var(--hairline-soft) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hairline-soft) 1px, transparent 1px);
-  background-size: 28px 28px;
-  background-position: center;
-}
-
-.wing--maths::before {
-  content: "";
-  position: absolute;
-  inset: 0.85rem;
-  border: 1px dashed var(--hairline);
-  pointer-events: none;
-}
-
-.wing__mark {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.3rem;
-  letter-spacing: 0.01em;
-  color: var(--ink-faint);
-  line-height: 1;
-}
-
-/*
-  AI Engineering side — an achromatic engineered panel: one precise
-  diagonal seam where two plates meet, plus the single permitted colour
-  event (the same --event- properties the guilloché ember uses, never a
-  second independent colour) sitting at the seam like a status light.
-  Content is anchored to the foot of the tile, next to that light, the way
-  a panel's readout sits at its base rather than at its header — a
-  deliberately different rhythm from the Mathematics side so the split
-  reads as spatial, not two mirrored cards.
-*/
-.wing--ai {
-  justify-content: flex-end;
-  background-image: linear-gradient(
-    135deg,
-    transparent 0%,
-    transparent calc(50% - 0.5px),
-    var(--hairline) calc(50% - 0.5px),
-    var(--hairline) calc(50% + 0.5px),
-    transparent calc(50% + 0.5px),
-    transparent 100%
-  );
-}
-
-.wing__node {
-  position: absolute;
-  right: clamp(1.8rem, 3.6vw, 2.6rem);
-  bottom: clamp(1.8rem, 3.6vw, 2.6rem);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: hsl(var(--event-h) var(--event-s) var(--event-l));
-  box-shadow: 0 0 9px 1px hsl(var(--event-h) var(--event-s) var(--event-l) / 0.4);
+@media (min-width: 641px) {
+  .intro-links {
+    display: none;
+  }
 }
 
 /* ---------------------------------------------------------------------- */

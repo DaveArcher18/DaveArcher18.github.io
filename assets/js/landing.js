@@ -142,8 +142,14 @@ function initField() {
   const stage = document.querySelector('.field-stage');
   if (!stage) return;
 
-  const placeholder = stage.querySelector('.field-placeholder');
-  const entrance = stage.querySelector('.field-entrance');
+  // index.html now nests the field inside a dedicated .field-disc region
+  // (one of three hero siblings — see landing.css); the instrument shell
+  // (instruments/guilloche/) has no such wrapper and stays the whole
+  // .field-stage, exactly as before. Falling back to stage keeps that page
+  // unaffected by the vestibule's hero rework.
+  const discRegion = stage.querySelector('.field-disc') || stage;
+
+  const placeholder = discRegion.querySelector('.field-placeholder');
 
   const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -151,14 +157,15 @@ function initField() {
   let canvas = null;
 
   try {
-    const viewport = stageViewport(stage);
+    const viewport = stageViewport(discRegion);
 
     canvas = document.createElement('canvas');
     canvas.className = 'field-canvas';
     canvas.setAttribute('aria-hidden', 'true');
-    // The field-entrance <a> remains the ONLY interactive target for this
-    // section; the canvas never receives a click/keyboard handler.
-    stage.insertBefore(canvas, entrance || null);
+    // discRegion (.field-disc, or .field-stage on the instrument shell)
+    // remains the ONLY interactive target for this region; the canvas
+    // never receives a click/keyboard handler.
+    discRegion.appendChild(canvas);
 
     const model = createGuillocheModel({ seed: FIELD_SEED, viewport });
     controller = mountGuilloche(canvas, {
@@ -181,7 +188,7 @@ function initField() {
     window.addEventListener('resize', () => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
-        controller.resize(stageViewport(stage));
+        controller.resize(stageViewport(discRegion));
       }, RESIZE_DEBOUNCE_MS);
     });
 

@@ -23,42 +23,70 @@
     </header>
 
     <main>
-        <section class="field-stage" aria-label="Generative guilloché field">
-            <div class="field-placeholder" aria-hidden="true">
-                <!--
-                    Static achromatic engraved placeholder. This is the
-                    permanent no-JS/no-canvas state and the deliberate
-                    fallback if canvas initialization ever fails once the
-                    live renderer is added in a later slice.
-                -->
-                <svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="presentation">
-                    <g fill="none" stroke="var(--ink-faint)" stroke-width="0.6">
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(0 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(11.25 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(22.5 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(33.75 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(45 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(56.25 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(67.5 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(78.75 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(90 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(101.25 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(112.5 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(123.75 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(135 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(146.25 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(157.5 300 300)"/>
-                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(168.75 300 300)"/>
-                    </g>
-                    <g fill="none" stroke="var(--ink-muted)" stroke-width="0.5">
-                        <circle cx="300" cy="300" r="60"/>
-                        <circle cx="300" cy="300" r="90"/>
-                        <circle cx="300" cy="300" r="120"/>
-                    </g>
-                    <circle cx="300" cy="300" r="2.5" fill="var(--ink-soft)"/>
-                </svg>
-            </div>
-            <a class="field-entrance" href="/instruments/guilloche/">open the study →</a>
+        <section class="field-stage" aria-label="Mathematics, the guilloché study, and AI Engineering">
+            <!--
+                Three full-height sibling regions. Each <a> is both the
+                visual content (texture or engraved disc) and the section's
+                one real click target for that destination -- there is no
+                separate invisible hit-area layered on top. On mobile
+                (<=640px) .field-column is not rendered at all (see
+                landing.css); Mathematics/AI Engineering stay reachable
+                there via the plain stacked list in .intro (.intro-links).
+
+                Pointer/keyboard-driven intensity (assets/js/hero-intensity.js)
+                is wired in the next slice -- this markup only establishes
+                the resting/idle appearance: the disc prominent, both
+                textures present but quiet.
+            -->
+            <a class="field-column field-column--maths" href="/maths/">
+                <span class="field-column__texture field-column__texture--chalk" aria-hidden="true"></span>
+                <span class="field-column__label">Mathematics</span>
+            </a>
+
+            <a class="field-disc" href="/instruments/guilloche/" aria-label="Open the guilloché study">
+                <div class="field-placeholder" aria-hidden="true">
+                    <!--
+                        Static achromatic engraved placeholder. This is the
+                        permanent no-JS/no-canvas state and the deliberate
+                        fallback if canvas initialization ever fails once the
+                        live renderer is added in a later slice. Its edges
+                        are softened into the surrounding void by the
+                        radial-gradient mask on .field-disc, not by
+                        redrawing the geometry itself.
+                    -->
+                    <svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="presentation">
+                        <g fill="none" stroke="var(--ink-faint)" stroke-width="0.6">
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(0 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(11.25 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(22.5 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(33.75 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(45 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(56.25 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(67.5 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(78.75 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(90 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(101.25 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(112.5 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(123.75 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(135 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(146.25 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(157.5 300 300)"/>
+                            <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(168.75 300 300)"/>
+                        </g>
+                        <g fill="none" stroke="var(--ink-muted)" stroke-width="0.5">
+                            <circle cx="300" cy="300" r="60"/>
+                            <circle cx="300" cy="300" r="90"/>
+                            <circle cx="300" cy="300" r="120"/>
+                        </g>
+                        <circle cx="300" cy="300" r="2.5" fill="var(--ink-soft)"/>
+                    </svg>
+                </div>
+            </a>
+
+            <a class="field-column field-column--ai" href="/ai/">
+                <span class="field-column__texture field-column__texture--panel" aria-hidden="true"></span>
+                <span class="field-column__label">AI Engineering</span>
+            </a>
         </section>
 
         <section class="intro">
@@ -66,18 +94,18 @@
                 <h1>Hi, I'm David.</h1>
                 <p class="lede">I'm a mathematician and AI engineer in Cape Town. I build software that helps people understand and manipulate complex systems with the goal of making better decisions faster.</p>
 
-                <div class="wings">
-                    <a class="wing wing--maths" href="/maths/">
-                        <span class="wing__mark" aria-hidden="true">&Dopf;<sup>b</sup>(&Aopf;)</span>
-                        <span class="wing__label">Mathematics</span>
-                        <span class="wing__meta">Proof, teaching, and a working mathematical archive.</span>
-                    </a>
-                    <a class="wing wing--ai" href="/ai/">
-                        <span class="wing__node" aria-hidden="true"></span>
-                        <span class="wing__label">AI Engineering</span>
-                        <span class="wing__meta">Applied AI systems and the engineering practice behind them.</span>
-                    </a>
-                </div>
+                <!--
+                    Mobile-only plain stacked list (see landing.css
+                    .intro-links, shown <=640px): on mobile the hero
+                    collapses to just the disc, so Mathematics/AI
+                    Engineering stay reachable here as ordinary links, not
+                    styled as cards. Hidden on desktop, where the hero's own
+                    flanking columns already are the real destinations.
+                -->
+                <nav class="intro-links" aria-label="Explore by discipline">
+                    <a href="/maths/">Mathematics</a>
+                    <a href="/ai/">AI Engineering</a>
+                </nav>
 
                 <div class="contact-row">
                     <a href="mailto:Davidmb2018@gmail.com">Davidmb2018@gmail.com</a>
