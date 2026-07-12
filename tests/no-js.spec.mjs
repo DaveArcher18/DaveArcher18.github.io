@@ -1,4 +1,7 @@
-// tests/no-js.spec.mjs — Slice E
+// tests/no-js.spec.mjs — Slice E, updated for the cursor-reactive hero
+// rework (disc + Mathematics + AI Engineering as three full-height hero
+// siblings, replacing the old single field-entrance + below-fold .wings
+// tiles).
 //
 // Essential identity, introduction, and orientation must work with
 // JavaScript disabled: the static achromatic placeholder is the page's
@@ -18,8 +21,8 @@ test('essential content is present and correct with JavaScript disabled', async 
     "I'm a mathematician and AI engineer in Cape Town."
   );
 
-  await expect(page.locator('a.wing--maths')).toHaveAttribute('href', '/maths/');
-  await expect(page.locator('a.wing--ai')).toHaveAttribute('href', '/ai/');
+  await expect(page.locator('a.field-column--maths')).toHaveAttribute('href', '/maths/');
+  await expect(page.locator('a.field-column--ai')).toHaveAttribute('href', '/ai/');
 
   await expect(page.locator('.contact-row a')).toHaveCount(3);
 
@@ -28,8 +31,14 @@ test('essential content is present and correct with JavaScript disabled', async 
   await expect(page.locator('.field-placeholder svg')).toHaveCount(1);
   await expect(page.locator('canvas.field-canvas')).toHaveCount(0);
 
-  // the field entrance link itself has a real destination without JS
-  await expect(page.locator('a.field-entrance')).toHaveAttribute('href', '/instruments/guilloche/');
+  // the disc region itself has a real destination without JS
+  await expect(page.locator('a.field-disc')).toHaveAttribute('href', '/instruments/guilloche/');
+
+  // the mobile-only stacked list is present in markup too (CSS alone hides
+  // it above 640px; no-JS rendering never disables CSS) -- Mathematics/AI
+  // Engineering stay reachable there regardless of viewport or JS support.
+  await expect(page.locator('.intro-links a', { hasText: 'Mathematics' })).toHaveAttribute('href', '/maths/');
+  await expect(page.locator('.intro-links a', { hasText: 'AI Engineering' })).toHaveAttribute('href', '/ai/');
 
   await context.close();
 });
