@@ -143,6 +143,20 @@
   max-width: 100%;
 }
 
+/* Slice B: live canvas, mounted by assets/js/landing.js only after the
+   guilloché controller has successfully initialised. It occupies the same
+   box as .field-placeholder and is purely decorative to assistive tech —
+   the .field-entrance link below remains the section's only real control. */
+.field-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .field-entrance {
   position: absolute;
   left: 1.4rem;
