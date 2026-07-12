@@ -35,6 +35,13 @@
   /* motion */
   --drift-duration: 240s;
   --ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* quiet header: the header floats over the field (position: fixed, see
+     below) rather than pushing it down, so the field-stage genuinely gets
+     the full 88-92% share of the viewport the spec asks for. Pages whose
+     .intro is not preceded by a field-stage (maths/, ai/) compensate for
+     the same amount via .intro--header-offset. */
+  --header-height: 52px;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -86,8 +93,10 @@
 /* ---------------------------------------------------------------------- */
 
 .quiet-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 40;
   border-bottom: 1px solid var(--hairline-soft);
   background: color-mix(in srgb, var(--surface-void) 82%, transparent);
@@ -97,7 +106,7 @@
 .quiet-header__inner {
   width: min(1140px, calc(100% - 2.5rem));
   margin-inline: auto;
-  height: 52px;
+  height: var(--header-height);
   display: flex;
   align-items: center;
 }
@@ -124,7 +133,13 @@
 
 @media (min-width: 641px) {
   .field-stage {
-    height: 90svh;
+    /* Low end of the spec's locked 88-92% range: the quiet header now
+       floats over the field (see .quiet-header) rather than consuming
+       flow height, so this share is measured against the true viewport,
+       and leaves enough room below for the h1 to clear the fold fully
+       at ordinary laptop/desktop heights (locked-decision viewports
+       1280x800 and 1440x900). */
+    height: 88svh;
   }
 }
 
@@ -202,13 +217,32 @@
 
 .intro {
   border-top: 1px solid var(--hairline-soft);
-  padding: clamp(3rem, 8vh, 5.5rem) 0 clamp(2.5rem, 6vh, 4rem);
+  /* Small, height-aware top padding: at the fold this section only ever
+     needs to clear enough room for a fully-visible h1 plus a deliberate
+     sliver of the lede (see .intro h1 / .intro .lede below) — generous
+     vh-scaled breathing room belongs below the fold, in the bottom
+     padding, not above it. */
+  padding: clamp(1rem, 2.3vh, 2rem) 0 clamp(2.5rem, 6vh, 4rem);
+}
+
+/* Compensates for the fixed .quiet-header on pages where .intro is the
+   first section in <main> (maths/, ai/) and therefore has no preceding
+   field-stage to sit beneath — index.html and the instrument shell never
+   need this since their field-stage already starts at the true viewport
+   top. */
+.intro--header-offset {
+  margin-top: calc(var(--header-height) + 1px);
 }
 
 .intro h1 {
   font-family: var(--serif);
   font-weight: 560;
-  font-size: clamp(2.4rem, 6vw, 4rem);
+  /* Bounded by both viewport width and height: on tall/narrow layouts the
+     vw term governs, same large display size as before; on the short,
+     wide laptop/desktop heights the fold is tuned for (1280x800,
+     1440x900), the vh term takes over so the full headline still clears
+     the viewport instead of being clipped by it. */
+  font-size: clamp(2.4rem, min(6vw, 5.3vh), 4rem);
   line-height: 1.05;
   letter-spacing: -0.02em;
   margin: 0;
@@ -216,7 +250,7 @@
 }
 
 .intro .lede {
-  margin: 1.6rem 0 0;
+  margin: clamp(0.65rem, 1.3vh, 1.2rem) 0 0;
   max-width: 42ch;
   color: var(--ink-soft);
   font-size: clamp(1.02rem, 1.4vw, 1.16rem);

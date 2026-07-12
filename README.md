@@ -92,3 +92,38 @@ The homepage includes:
 ## Deployment
 
 This repository is intended to remain a simple static site suitable for GitHub Pages. There is no build step, package manager, or framework dependency.
+
+## Landing vestibule (`build/vestibule-v1`)
+
+A separate build, developed on the `build/vestibule-v1` branch, replaces the homepage with a new vestibule landing experience: a live generative guilloché field, a clipped "Hi, I'm David." introduction, and two peer wing entrances (Mathematics, AI Engineering). It is still a plain static site — no build step, package manager, or framework dependency was added to the production runtime. The files below are additive; none of the pages/assets documented above were rewritten or removed.
+
+### New runtime files
+
+```text
+index.html                       rewritten homepage: field-stage + intro + wing entrances
+assets/css/landing.css           landing-only tokens, composition, and responsive rules
+assets/js/landing.js             enhancement orchestration / field + theme lifecycle glue
+assets/js/guilloche.js           deterministic geometry model + canvas renderer (no DOM/Date deps)
+assets/js/cape-town-time.js      pure Cape Town solar-time + weekday functions (Node-testable)
+maths/index.html                 honest minimal Mathematics wing shell -> links to past.html
+ai/index.html                    honest minimal AI Engineering wing shell -> links to thoughts.html
+instruments/guilloche/index.html minimal full-scale guilloché instrument shell
+```
+
+`styles.css`, `script.js`, `thoughts.html`, `past.html`, `thoughts/`, and `assets/pdfs/` are untouched and continue to serve the legacy essay/archive pages linked to from the new wing shells above.
+
+### Dev-only test tooling
+
+`package.json`, `package-lock.json`, and `playwright.config.mjs` at the repo root are dev-only (`private: true`, only `devDependencies`) and are never required to serve the production HTML/CSS/JS as-is. They exist solely to run the tests under `tests/`:
+
+- `tests/cape-town-time.test.mjs` — plain Node (`node --test`) unit tests for the pure solar-time/civil-date functions.
+- `tests/*.spec.mjs` — Playwright end-to-end tests covering fold geometry at named viewports, no horizontal overflow on mobile, wing/instrument link semantics, `prefers-reduced-motion` behaviour, no-JS essential content, and console cleanliness across load/resize/scroll.
+
+Run them locally:
+
+```bash
+npm install
+node --test tests/*.test.mjs      # pure-function unit tests, no browser needed
+npx playwright install chromium   # one-time browser download
+npx playwright test               # end-to-end tests (spins up a local static server itself)
+```

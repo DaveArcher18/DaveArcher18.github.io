@@ -1,1 +1,8 @@
 branding/
+
+# Slice E dev-only tooling (Playwright + Node deps) -- never required to
+# serve the production site, which stays plain static HTML/CSS/JS.
+node_modules/
+test-results/
+playwright-report/
+playwright/.cache/
