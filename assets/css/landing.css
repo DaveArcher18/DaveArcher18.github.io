@@ -128,6 +128,18 @@
   }
 }
 
+/* Instrument shell (instruments/guilloche/) — the same field at a larger,
+   dedicated scale since the whole page exists to show it. */
+.field-stage--full {
+  height: 70svh;
+}
+
+@media (min-width: 641px) {
+  .field-stage--full {
+    height: 96svh;
+  }
+}
+
 .field-placeholder {
   position: absolute;
   inset: 0;
@@ -245,14 +257,6 @@
   background: color-mix(in srgb, var(--surface-raised) 82%, var(--ink) 4%);
 }
 
-.wing__glyph {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.5rem;
-  color: var(--ink-faint);
-  line-height: 1;
-}
-
 .wing__label {
   font-family: var(--serif);
   font-weight: 500;
@@ -268,8 +272,17 @@
   line-height: 1.5;
 }
 
-/* Mathematics side — void/blackboard hint via a fine hairline field. */
+/*
+  Mathematics side — void blackboard / paper / mechanical-textile hint.
+  A fine chalk-grid ground, a dashed inset frame reading as a stitched or
+  bound page edge, and a genuine (not decorative-pseudo-math) small piece
+  of notation — the bounded derived category 𝔻ᵇ(𝔸) — set quietly in the
+  corner the way a mathematician annotates a page, not as a logo.
+  Content is anchored to the top of the tile, the way chalk text starts at
+  the top of a board.
+*/
 .wing--maths {
+  justify-content: flex-start;
   background-image:
     linear-gradient(var(--hairline-soft) 1px, transparent 1px),
     linear-gradient(90deg, var(--hairline-soft) 1px, transparent 1px);
@@ -277,8 +290,35 @@
   background-position: center;
 }
 
-/* AI Engineering side — a precise diagonal seam hinting panel construction. */
+.wing--maths::before {
+  content: "";
+  position: absolute;
+  inset: 0.85rem;
+  border: 1px dashed var(--hairline);
+  pointer-events: none;
+}
+
+.wing__mark {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.3rem;
+  letter-spacing: 0.01em;
+  color: var(--ink-faint);
+  line-height: 1;
+}
+
+/*
+  AI Engineering side — an achromatic engineered panel: one precise
+  diagonal seam where two plates meet, plus the single permitted colour
+  event (the same --event- properties the guilloché ember uses, never a
+  second independent colour) sitting at the seam like a status light.
+  Content is anchored to the foot of the tile, next to that light, the way
+  a panel's readout sits at its base rather than at its header — a
+  deliberately different rhythm from the Mathematics side so the split
+  reads as spatial, not two mirrored cards.
+*/
 .wing--ai {
+  justify-content: flex-end;
   background-image: linear-gradient(
     135deg,
     transparent 0%,
@@ -288,6 +328,17 @@
     transparent calc(50% + 0.5px),
     transparent 100%
   );
+}
+
+.wing__node {
+  position: absolute;
+  right: clamp(1.8rem, 3.6vw, 2.6rem);
+  bottom: clamp(1.8rem, 3.6vw, 2.6rem);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: hsl(var(--event-h) var(--event-s) var(--event-l));
+  box-shadow: 0 0 9px 1px hsl(var(--event-h) var(--event-s) var(--event-l) / 0.4);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -311,6 +362,59 @@
 .contact-row a:hover,
 .contact-row a:focus-visible {
   color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------- */
+/* wing shells — maths/index.html, ai/index.html, instrument intro copy    */
+/* Minimal honest destination pages. They reuse .intro/.lede/.quiet-header/ */
+/* .vestibule-footer above rather than a parallel visual system; these few */
+/* rules only style the small amount of markup that is unique to a shell.  */
+/* ---------------------------------------------------------------------- */
+
+.wing-page__mark {
+  margin: 0 0 1rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  letter-spacing: 0.01em;
+  color: var(--ink-faint);
+}
+
+.wing-page__node {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: hsl(var(--event-h) var(--event-s) var(--event-l));
+  box-shadow: 0 0 9px 1px hsl(var(--event-h) var(--event-s) var(--event-l) / 0.4);
+}
+
+.wing-page__links,
+.wing-page__back {
+  margin: 1.8rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+
+.wing-page__back {
+  margin-top: 0.9rem;
+  font-size: 0.84rem;
+}
+
+.wing-page__links a,
+.wing-page__back a {
+  color: var(--ink-soft);
+}
+
+.wing-page__links a:hover,
+.wing-page__links a:focus-visible,
+.wing-page__back a:hover,
+.wing-page__back a:focus-visible {
+  color: var(--ink);
+}
+
+.wing-page__back a {
+  color: var(--ink-muted);
 }
 
 /* ---------------------------------------------------------------------- */

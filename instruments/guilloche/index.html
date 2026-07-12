@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The guilloché study — a deterministic generative engraved field by David Bowman, tied to Cape Town solar time. A study in progress.">
+    <meta name="author" content="David Bowman">
+    <meta property="og:title" content="The guilloché study — David Bowman">
+    <meta property="og:description" content="A deterministic generative engraved field tied to Cape Town solar time. A study in progress.">
+    <meta property="og:type" content="website">
+    <title>The guilloché study — David Bowman</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/landing.css">
+</head>
+<body class="vestibule" id="top">
+    <header class="quiet-header">
+        <div class="quiet-header__inner">
+            <a class="wordmark" href="/">David Bowman</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="field-stage field-stage--full" aria-label="Generative guilloché field, full scale">
+            <div class="field-placeholder" aria-hidden="true">
+                <!--
+                    Same static achromatic engraved placeholder as the
+                    vestibule (index.html). Permanent no-JS/no-canvas state
+                    and the deliberate fallback if canvas initialization
+                    ever fails.
+                -->
+                <svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="presentation">
+                    <g fill="none" stroke="var(--ink-faint)" stroke-width="0.6">
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(0 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(11.25 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(22.5 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(33.75 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(45 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(56.25 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(67.5 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(78.75 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(90 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(101.25 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(112.5 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(123.75 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(135 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(146.25 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(157.5 300 300)"/>
+                        <ellipse cx="300" cy="300" rx="230" ry="120" transform="rotate(168.75 300 300)"/>
+                    </g>
+                    <g fill="none" stroke="var(--ink-muted)" stroke-width="0.5">
+                        <circle cx="300" cy="300" r="60"/>
+                        <circle cx="300" cy="300" r="90"/>
+                        <circle cx="300" cy="300" r="120"/>
+                    </g>
+                    <circle cx="300" cy="300" r="2.5" fill="var(--ink-soft)"/>
+                </svg>
+            </div>
+        </section>
+
+        <section class="intro">
+            <div class="vestibule-wrap">
+                <h1>The guilloché study.</h1>
+                <p class="lede">A study in progress: the same deterministic engraved field from the vestibule, at full scale, tied to Cape Town solar time rather than the viewer's clock.</p>
+                <p class="wing-page__back">
+                    <a href="/">&larr; Back to the vestibule</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="vestibule-footer">
+        <div class="vestibule-wrap">
+            <span>&copy; 2026 David Bowman</span>
+            <a href="#top">&uarr; top</a>
+        </div>
+    </footer>
+
+    <script type="module" src="/assets/js/landing.js"></script>
+</body>
+</html>
