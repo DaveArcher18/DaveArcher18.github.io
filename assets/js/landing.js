@@ -38,63 +38,70 @@ function readDriftDurationMs() {
 }
 
 // ---------------------------------------------------------------------
-// Slice C — Cape Town solar-time colour layer
+// Cape Town solar-time colour layer — wide solar gamut
 //
-// One restrained instrument accent across the whole solar day: a single
-// warm-ember hue family that never leaves that family, modulated gently by
-// apparent solar phase (time of day) and Cape Town civil weekday/weekend.
-// Saturation stays modest throughout on both modes — this is never a second
-// colour, just a quieter or crisper reading of the same one.
+// The disc's material colour sweeps a full day-arc: deep blue at apparent
+// solar midnight, through violet-rose at the dawn/dusk shoulders, to gold
+// at apparent solar noon — deliberately routed around the green quadrant of
+// the wheel (blue -> violet -> rose -> gold), the way a sky actually
+// transits. Still ONE hue at any moment, still the page's single colour
+// event, and still almost imperceptible within a visit: the hue moves less
+// than half a degree per five-minute update. Only hours and return visits
+// make the difference legible.
 //
-// Weekdays read cooler, tauter, more machined: a tighter hue range and a
-// touch more saturation/contrast. Weekends read warmer, slower, more
-// textile: a warmer hue lean and softer (lower) saturation. The motion
-// pacing difference is expressed purely through the existing
-// --drift-duration timing token (read once per page load by
+// Weekdays read cooler, tauter, more machined: a cooler lean and slightly
+// lower saturation, with faster drift pacing. Weekends read warmer, slower,
+// more textile. The pacing difference is expressed purely through the
+// existing --drift-duration timing token (read once per page load by
 // readDriftDurationMs() above) — never through a second colour.
 // ---------------------------------------------------------------------
 
 const THEME_UPDATE_INTERVAL_MS = 5 * 60 * 1000; // coarse; never per animation frame
 
-const WEEKDAY_THEME = {
-  hueCenter: 15, // deeper ember-red end of the warm family: tauter, machined
-  hueAmplitude: 4, // tight hue range across the solar day
-  saturation: 64, // slightly higher contrast pop
-  lightness: 45,
+// Hue endpoints of the day arc. Noon gold sits at 42; midnight blue at 228,
+// reached by travelling DOWN through rose (~350) and violet (~315) — i.e.
+// 42 - 174 ≡ 228 (mod 360) — so the path never crosses green.
+const HUE_NOON = 42;
+const HUE_SPAN = 174;
+
+const WEEKDAY_MODE = {
+  hueOffset: -6, // cooler lean along the same arc: tauter, machined
+  saturationOffset: -4,
   driftDurationMs: 200000, // a little tauter/faster than the neutral default
 };
 
-const WEEKEND_THEME = {
-  hueCenter: 27, // amber/gold lean: still the same warm family, just warmer
-  hueAmplitude: 9, // looser, more textile drift across the solar day
-  saturation: 44, // softer, lower-contrast pop
-  lightness: 51,
+const WEEKEND_MODE = {
+  hueOffset: 6, // warmer lean: same arc, more textile
+  saturationOffset: 2,
   driftDurationMs: 300000, // a little slower/looser than the neutral default
 };
 
 /**
  * Pure-ish (only reads Date.now() via its argument) mapping from a UTC
- * instant to a restrained HSL ember accent + drift pacing. Delegates all
- * calendar/solar math to cape-town-time.js; this function only ever
- * combines the two outputs into a single warm-family colour + timing token.
+ * instant to the disc's material HSL + drift pacing. Delegates all
+ * calendar/solar math to cape-town-time.js; this function only combines
+ * those outputs into one colour + timing token.
  */
 function computeCapeTownTheme(nowUtcMs) {
   const civil = getCapeTownCivilDate(nowUtcMs);
   const phase = getApparentSolarPhase(nowUtcMs);
-  const mode = civil.isWeekend ? WEEKEND_THEME : WEEKDAY_THEME;
+  const mode = civil.isWeekend ? WEEKEND_MODE : WEEKDAY_MODE;
 
-  // 1 at apparent solar noon (phase 0.5), -1 at apparent solar midnight
-  // (phase 0/1) — the warm end of the mode's hue range sits at solar noon,
-  // the cool end at solar midnight. A visit lasting minutes moves this
-  // swing by an imperceptible amount; only hours/days make it legible.
-  const swing = Math.cos((phase - 0.5) * 2 * Math.PI);
+  // u: 0 at apparent solar noon -> 1 at apparent solar midnight, moving
+  // smoothly (cosine) so the shoulders linger at the violet-rose transit.
+  const swing = Math.cos((phase - 0.5) * 2 * Math.PI); // 1 noon, -1 midnight
+  const u = (1 - swing) / 2;
 
-  const hue = mode.hueCenter + mode.hueAmplitude * swing;
-  const lightness = mode.lightness + 3 * swing; // small day/night breathing
+  const hue = (((HUE_NOON - HUE_SPAN * u + mode.hueOffset) % 360) + 360) % 360;
+  // Saturation stays modest all day, with a slight lift at the dawn/dusk
+  // shoulders (the rose transit) and the mode's weekday/weekend lean.
+  const saturation = 46 - 4 * u + 6 * Math.sin(Math.PI * u) + mode.saturationOffset;
+  // Brighter material at noon, deeper at night.
+  const lightness = 54 - 14 * u;
 
   return {
     h: Math.round(hue * 10) / 10,
-    s: mode.saturation,
+    s: Math.round(saturation * 10) / 10,
     l: Math.round(lightness * 10) / 10,
     driftDurationMs: mode.driftDurationMs,
     isWeekend: civil.isWeekend,
@@ -258,10 +265,12 @@ function initHeroIntensity() {
   const root = document.documentElement;
   const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  // Idle defaults mirror hero-intensity.js's own IDLE_RESULT exactly, so the
-  // very first frame this engine ever writes is a no-op against the CSS/
-  // canvas resting state already established by landing.css and guilloche.js.
-  let rendered = { discStrength: 1, aiStrength: 0.18, mathsStrength: 0.18 };
+  // Idle defaults mirror hero-intensity.js's own IDLE_RESULT exactly. The
+  // disc rests at 0.82 — below its up-and-centred ceiling of 1 — so the
+  // canvas is nudged to the resting value once, synchronously, right after
+  // the regions are bound below (the instrument shell, which has no disc
+  // link, never reaches that call and keeps the controller's full default).
+  let rendered = { discStrength: 0.82, aiStrength: 0.18, mathsStrength: 0.18 };
 
   // Raw input state -- pointermove/pointerleave/focus/blur handlers below
   // only ever write to these two small pieces of state; the actual
@@ -383,6 +392,11 @@ function initHeroIntensity() {
   bindRegion(discLink, 'disc');
   bindRegion(mathsLink, 'maths');
   bindRegion(aiLink, 'ai');
+
+  // Establish the resting state immediately (disc 0.82, wings at their CSS
+  // default baseline) so the idle appearance matches hero-intensity.js's
+  // contract before any pointer or focus event ever fires.
+  applyRendered(rendered);
 }
 
 if (document.readyState === 'loading') {
