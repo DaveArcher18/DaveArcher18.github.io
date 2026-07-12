@@ -1,0 +1,344 @@
+/*
+  landing.css — Slice A: semantic skeleton
+  Tokens, achromatic base, and responsive composition for the vestibule
+  landing page (index.html). Colour is applied only through the
+  --event-h/--event-s/--event-l custom properties, which are declared here
+  with calm neutral fallbacks but are not yet wired to any component — the
+  guilloché renderer and Cape Town solar-time layer arrive in later slices.
+  This sheet is independent of styles.css, which continues to serve the
+  legacy Work/Thoughts/Past pages untouched.
+*/
+
+:root {
+  /* surfaces + ink */
+  --surface-void: #08090B;
+  --surface-raised: #101114;
+  --ink: #ECEAE6;
+  --ink-soft: #B9B6AE;
+  --ink-muted: #7D7A72;
+  --ink-faint: #4A4842;
+  --hairline: rgba(236, 234, 230, 0.12);
+  --hairline-soft: rgba(236, 234, 230, 0.06);
+
+  /* type */
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  /* colour event — set by JS in a later slice; neutral warm-ember fallback
+     so the page never looks broken if JS runs partially. No-JS rendering
+     never references these (see .field-placeholder, which is pure ink). */
+  --event-h: 18;
+  --event-s: 55%;
+  --event-l: 48%;
+
+  /* motion */
+  --drift-duration: 240s;
+  --ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ---------------------------------------------------------------------- */
+/* base                                                                    */
+/* ---------------------------------------------------------------------- */
+
+.vestibule {
+  box-sizing: border-box;
+}
+.vestibule *,
+.vestibule *::before,
+.vestibule *::after {
+  box-sizing: inherit;
+}
+
+.vestibule {
+  background: var(--surface-void);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.vestibule a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.vestibule ::selection {
+  background: hsl(var(--event-h) var(--event-s) var(--event-l) / 0.28);
+  color: var(--surface-void);
+}
+
+.vestibule :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.vestibule-wrap {
+  width: min(1140px, calc(100% - 2.5rem));
+  margin-inline: auto;
+}
+
+/* ---------------------------------------------------------------------- */
+/* quiet header                                                            */
+/* ---------------------------------------------------------------------- */
+
+.quiet-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid var(--hairline-soft);
+  background: color-mix(in srgb, var(--surface-void) 82%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.quiet-header__inner {
+  width: min(1140px, calc(100% - 2.5rem));
+  margin-inline: auto;
+  height: 52px;
+  display: flex;
+  align-items: center;
+}
+
+.wordmark {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------- */
+/* field stage                                                             */
+/* ---------------------------------------------------------------------- */
+
+.field-stage {
+  position: relative;
+  width: 100%;
+  height: 60svh;
+  overflow: hidden;
+  background: var(--surface-void);
+}
+
+@media (min-width: 641px) {
+  .field-stage {
+    height: 90svh;
+  }
+}
+
+.field-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.field-placeholder svg {
+  width: min(72vh, 92vw);
+  height: min(72vh, 92vw);
+  max-width: 100%;
+}
+
+.field-entrance {
+  position: absolute;
+  left: 1.4rem;
+  bottom: 1.4rem;
+  z-index: 2;
+  display: inline-block;
+  padding: 0.35rem 0.1rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  transition: color 0.2s var(--ease-standard);
+}
+
+.field-entrance:hover,
+.field-entrance:focus-visible {
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .field-entrance {
+    left: 1.1rem;
+    bottom: 1.1rem;
+    font-size: 0.72rem;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* intro                                                                   */
+/* ---------------------------------------------------------------------- */
+
+.intro {
+  border-top: 1px solid var(--hairline-soft);
+  padding: clamp(3rem, 8vh, 5.5rem) 0 clamp(2.5rem, 6vh, 4rem);
+}
+
+.intro h1 {
+  font-family: var(--serif);
+  font-weight: 560;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0;
+  font-optical-sizing: auto;
+}
+
+.intro .lede {
+  margin: 1.6rem 0 0;
+  max-width: 42ch;
+  color: var(--ink-soft);
+  font-size: clamp(1.02rem, 1.4vw, 1.16rem);
+  line-height: 1.62;
+}
+
+/* ---------------------------------------------------------------------- */
+/* wings                                                                   */
+/* ---------------------------------------------------------------------- */
+
+.wings {
+  margin-top: clamp(2.6rem, 6vh, 3.6rem);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: var(--hairline);
+  border: 1px solid var(--hairline);
+}
+
+@media (min-width: 641px) {
+  .wings {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.wing {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: clamp(1.8rem, 3.6vw, 2.6rem);
+  background: var(--surface-raised);
+  transition: background 0.2s var(--ease-standard);
+}
+
+.wing:hover,
+.wing:focus-visible {
+  background: color-mix(in srgb, var(--surface-raised) 82%, var(--ink) 4%);
+}
+
+.wing__glyph {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--ink-faint);
+  line-height: 1;
+}
+
+.wing__label {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.wing__meta {
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  max-width: 34ch;
+  line-height: 1.5;
+}
+
+/* Mathematics side — void/blackboard hint via a fine hairline field. */
+.wing--maths {
+  background-image:
+    linear-gradient(var(--hairline-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hairline-soft) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+}
+
+/* AI Engineering side — a precise diagonal seam hinting panel construction. */
+.wing--ai {
+  background-image: linear-gradient(
+    135deg,
+    transparent 0%,
+    transparent calc(50% - 0.5px),
+    var(--hairline) calc(50% - 0.5px),
+    var(--hairline) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px),
+    transparent 100%
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* contact row                                                             */
+/* ---------------------------------------------------------------------- */
+
+.contact-row {
+  margin-top: clamp(2.6rem, 6vh, 3.6rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.6rem;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+}
+
+.contact-row a {
+  position: relative;
+  color: var(--ink-soft);
+}
+
+.contact-row a:hover,
+.contact-row a:focus-visible {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------- */
+/* footer                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.vestibule-footer {
+  border-top: 1px solid var(--hairline-soft);
+  padding: 1.8rem 0 2.6rem;
+}
+
+.vestibule-footer .vestibule-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  /* ink-faint fails AA contrast on surface-void for real body copy;
+     reserve ink-faint for decorative/aria-hidden strokes only. */
+  color: var(--ink-muted);
+}
+
+.vestibule-footer a {
+  color: var(--ink-muted);
+}
+
+.vestibule-footer a:hover,
+.vestibule-footer a:focus-visible {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------- */
+/* reduced motion — no animation exists yet in Slice A, but the override   */
+/* is declared now so later slices inherit a working contract.            */
+/* ---------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .vestibule * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
