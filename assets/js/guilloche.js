@@ -251,6 +251,14 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
   let paths = buildPaths(currentModel, driftDurationMs);
   let currentTheme = { ...DEFAULT_THEME, ...theme };
 
+  // discStrength (see assets/js/hero-intensity.js) -- 1 is the full resting
+  // appearance this controller has always drawn; landing.js drives this
+  // down toward hero-intensity.js's DISC_FLOOR as the pointer/keyboard
+  // engages a wing, and back up as it returns toward the disc/idle. Applied
+  // purely as a per-frame alpha scale in draw() below -- never reallocates
+  // geometry, never changes curveCount/sampleCount.
+  let strength = 1;
+
   let W = 0;
   let H = 0;
   let R = 0;
@@ -283,6 +291,14 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
 
     const emberColor = `hsl(${currentTheme.h} ${currentTheme.s}% ${currentTheme.l}%)`;
 
+    // Web lines fade toward a calm floor as strength drops but never below
+    // it ("fading toward calm, never vanishing abruptly" -- the disc's own
+    // hero-intensity.js floor never reaches 0 either). The ember colour
+    // event recedes all the way toward 0 alpha so the extremes read as pure
+    // achromatic texture with no colour at all.
+    const webAlphaScale = 0.28 + 0.72 * strength;
+    const emberAlphaScale = strength;
+
     for (const c of paths) {
       const radius = R * c.scale;
       if (radius <= 0) continue;
@@ -292,7 +308,7 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
       ctx.rotate(c.rotationBase + drift);
       ctx.scale(radius, radius);
       ctx.lineWidth = (c.isEmber ? 1.1 : 0.75) / radius;
-      ctx.globalAlpha = c.isEmber ? 0.55 : 1;
+      ctx.globalAlpha = c.isEmber ? 0.55 * emberAlphaScale : webAlphaScale;
       ctx.strokeStyle = c.isEmber ? emberColor : c.scale > 0.7 ? LINE_COLOR_OUTER : LINE_COLOR_INNER;
       ctx.stroke(c.path);
       ctx.restore();
@@ -339,6 +355,17 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
     if (reducedMotion || paused || rafId === null) draw(currentElapsed());
   }
 
+  // Same seam/pattern as setTheme() above: cheap per-frame state, no
+  // geometry rebuild, and an immediate redraw only when the loop isn't
+  // already about to paint a frame on its own (paused, reduced motion, or
+  // not yet started).
+  function setStrength(nextStrength) {
+    const clamped = Math.max(0, Math.min(1, Number(nextStrength)));
+    if (clamped === strength) return;
+    strength = clamped;
+    if (reducedMotion || paused || rafId === null) draw(currentElapsed());
+  }
+
   function destroy() {
     destroyed = true;
     if (rafId !== null) {
@@ -358,7 +385,7 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
     rafId = requestAnimationFrame(loop);
   }
 
-  return { resize, pause, resume, setTheme, destroy };
+  return { resize, pause, resume, setTheme, setStrength, destroy };
 }
 
 export { mulberry32, createGuillocheModel, mountGuilloche, tierFor, NARROW_BREAKPOINT };

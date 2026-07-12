@@ -23,6 +23,7 @@
 
 import { createGuillocheModel, mountGuilloche } from './guilloche.js';
 import { getCapeTownCivilDate, getApparentSolarPhase } from './cape-town-time.js';
+import { computeHeroIntensities } from './hero-intensity.js';
 
 // Fixed seed — never randomized per load. The field must be exactly
 // reproducible for a given seed + viewport + theme/time input.
@@ -214,8 +215,180 @@ function initField() {
   }
 }
 
+// ---------------------------------------------------------------------
+// Pointer/keyboard-driven hero intensity
+//
+// Wires computeHeroIntensities() (assets/js/hero-intensity.js -- one pure
+// function, no DOM inside it) to the three always-present hero regions:
+//   - --ai-strength / --maths-strength custom properties for the two CSS
+//     texture columns (landing.css reads them via `opacity: var(...)`);
+//   - guilloche.js controller.setStrength(discStrength) for the canvas's
+//     own line-alpha/ember fade (see guilloche.js draw()).
+//
+// Only .field-stage pages that actually have a .field-disc wing layout
+// (index.html) get this wiring -- the instrument shell
+// (instruments/guilloche/) has a bare .field-stage with no wings/columns
+// at all, so it intentionally keeps the controller's default strength (1,
+// full resting appearance) untouched.
+// ---------------------------------------------------------------------
+
+// Per-sampled-frame smoothing factor for the eased cross-fade between
+// intensity states (pointer moving, or a keyboard-focus snap landing).
+// Under reduced motion this is bypassed entirely -- rendered jumps straight
+// to the target value every sample, i.e. an instant snap, never a tween.
+const INTENSITY_LERP = 0.18;
+const INTENSITY_EPSILON = 0.002;
+
+function lerp(from, to, t) {
+  return from + (to - from) * t;
+}
+
+function initHeroIntensity() {
+  const stage = document.querySelector('.field-stage');
+  if (!stage) return;
+
+  const discLink = stage.querySelector('.field-disc');
+  const mathsLink = stage.querySelector('.field-column--maths');
+  const aiLink = stage.querySelector('.field-column--ai');
+  // No disc region at all (e.g. the instrument shell's bare .field-stage) --
+  // nothing for this pointer/keyboard engine to drive: bail out and leave
+  // the guilloché controller at its untouched default (full) strength.
+  if (!discLink) return;
+
+  const root = document.documentElement;
+  const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // Idle defaults mirror hero-intensity.js's own IDLE_RESULT exactly, so the
+  // very first frame this engine ever writes is a no-op against the CSS/
+  // canvas resting state already established by landing.css and guilloche.js.
+  let rendered = { discStrength: 1, aiStrength: 0.18, mathsStrength: 0.18 };
+
+  // Raw input state -- pointermove/pointerleave/focus/blur handlers below
+  // only ever write to these two small pieces of state; the actual
+  // computeHeroIntensities() call + DOM/canvas writes happen at most once
+  // per animation frame in tick(), never once per raw event.
+  let pointerX = null;
+  let pointerY = null;
+  let focusedRegion = null;
+  let ticking = false;
+
+  function geometry() {
+    const stageRect = stage.getBoundingClientRect();
+    const discRect = discLink.getBoundingClientRect();
+    return {
+      heroWidth: stageRect.width,
+      heroHeight: stageRect.height,
+      discCenterX: discRect.left - stageRect.left + discRect.width / 2,
+      discCenterY: discRect.top - stageRect.top + discRect.height / 2,
+    };
+  }
+
+  function computeTarget() {
+    return computeHeroIntensities({ pointerX, pointerY, ...geometry(), focusedRegion });
+  }
+
+  function applyRendered(values) {
+    root.style.setProperty('--ai-strength', values.aiStrength.toFixed(4));
+    root.style.setProperty('--maths-strength', values.mathsStrength.toFixed(4));
+    if (activeController) activeController.setStrength(values.discStrength);
+  }
+
+  function settled(target) {
+    return (
+      Math.abs(rendered.discStrength - target.discStrength) < INTENSITY_EPSILON &&
+      Math.abs(rendered.aiStrength - target.aiStrength) < INTENSITY_EPSILON &&
+      Math.abs(rendered.mathsStrength - target.mathsStrength) < INTENSITY_EPSILON
+    );
+  }
+
+  function tick() {
+    const target = computeTarget();
+
+    if (reducedMotion) {
+      rendered = target;
+    } else {
+      rendered = {
+        discStrength: lerp(rendered.discStrength, target.discStrength, INTENSITY_LERP),
+        aiStrength: lerp(rendered.aiStrength, target.aiStrength, INTENSITY_LERP),
+        mathsStrength: lerp(rendered.mathsStrength, target.mathsStrength, INTENSITY_LERP),
+      };
+    }
+
+    applyRendered(rendered);
+
+    if (!reducedMotion && !settled(target)) {
+      requestAnimationFrame(tick);
+    } else {
+      ticking = false;
+    }
+  }
+
+  // The one throttle point: however many raw pointermove/focus events fire,
+  // this only ever queues a single rAF-scheduled tick() at a time. tick()
+  // itself keeps re-scheduling on its own while easing toward a moving
+  // target, so a burst of mousemove events during that window costs nothing
+  // extra -- they just update pointerX/pointerY for the next already-queued
+  // frame to pick up.
+  function scheduleTick() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(tick);
+  }
+
+  stage.addEventListener('pointermove', (event) => {
+    const stageRect = stage.getBoundingClientRect();
+    pointerX = event.clientX - stageRect.left;
+    pointerY = event.clientY - stageRect.top;
+    scheduleTick();
+  });
+
+  stage.addEventListener('pointerleave', () => {
+    pointerX = null;
+    pointerY = null;
+    scheduleTick();
+  });
+
+  // Keyboard parity: focusing one of the three real hero links snaps to
+  // that region's end-state; blurring it (with nothing else in the hero
+  // taking focus) falls back to whatever the live pointer position implies,
+  // or idle if there is none. Focus wins over pointer while it's active
+  // because computeHeroIntensities() ignores pointerX/pointerY entirely
+  // whenever focusedRegion is set (see hero-intensity.js) -- pointermove
+  // above never touches focusedRegion, so the two states coexist cleanly.
+  function bindRegion(link, region) {
+    if (!link) return;
+
+    link.addEventListener('focus', () => {
+      focusedRegion = region;
+      scheduleTick();
+    });
+    link.addEventListener('blur', () => {
+      if (focusedRegion === region) focusedRegion = null;
+      scheduleTick();
+    });
+
+    // Touch (and mouse) press: reach the same snapped end-state as focus
+    // synchronously, before the subsequent click completes navigation --
+    // pointerdown fires well ahead of click on every touch browser, so the
+    // snapped visual has time to paint even though we never delay the
+    // navigation itself.
+    link.addEventListener('pointerdown', () => {
+      focusedRegion = region;
+      rendered = computeHeroIntensities({ pointerX: null, pointerY: null, ...geometry(), focusedRegion: region });
+      applyRendered(rendered);
+      scheduleTick();
+    });
+  }
+
+  bindRegion(discLink, 'disc');
+  bindRegion(mathsLink, 'maths');
+  bindRegion(aiLink, 'ai');
+}
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initField);
+  document.addEventListener('DOMContentLoaded', initHeroIntensity);
 } else {
   initField();
+  initHeroIntensity();
 }
