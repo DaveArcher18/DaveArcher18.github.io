@@ -1,36 +1,45 @@
 /*
-  assets/js/guilloche.js — Slice B: deterministic guilloché field
+  assets/js/guilloche.js — deterministic engine-turned guilloché disc
 
-  Evolves the single-line 2:3 harmonograph study from design/plate into a
-  dense engraved FIELD: a family of closely-spaced, individually-detuned
-  curves drawn from the same harmonograph parametric family, using a small
-  seeded PRNG only for tightly-bounded per-curve micro-variation.
+  Renders a CARVED fan-scale guilloché (rose-engine family: radial sectors
+  of nested scalloped arcs, after the engraved watch-dial reference David
+  supplied) into a coloured material disc — grooves drawn as paired
+  shadow/highlight strokes, wedge-level light play across sectors, a soft
+  self-fading rim. The disc itself is the page's single colour event; the
+  hue/sat/light come from outside (Cape Town solar layer) via setTheme().
 
-  Responsibilities are kept deliberately separate:
-    - geometry/seed parameters  -> createGuillocheModel()   (pure, no canvas/DOM)
-    - line/material rendering   -> mountGuilloche() draw()
-    - motion parameters         -> mountGuilloche() motion option + drift math
-    - semantic colour input     -> mountGuilloche() theme option (Slice C wires
-                                    Cape Town time to this; this file never
-                                    computes time itself)
+  Responsibilities stay deliberately separate:
+    - geometry/seed parameters  -> createGuillocheModel()  (pure, no canvas/DOM)
+    - line/material rendering   -> mountGuilloche() paint()
+    - motion parameters         -> mountGuilloche() motion option
+    - semantic colour input     -> mountGuilloche() theme option / setTheme()
     - viewport/quality adaption -> tierFor() + controller.resize()
 
   createGuillocheModel({seed, viewport, quality}) is pure and deterministic:
-  the same seed + viewport + quality always produces the same point data, and
-  it never calls Math.random — only mulberry32(seed). It has no dependency on
-  canvas/DOM and can be exercised from plain Node.
+  the same seed + viewport + quality always produces the same ring data, and
+  it never calls Math.random — only mulberry32(seed). No canvas/DOM
+  dependency; safe from plain Node.
 
-  mountGuilloche(canvas, {model, theme, motion}) is the only browser-facing
-  half: it builds cached Path2D geometry once per model, then repaints on
-  each animation tick using cheap ctx transforms (translate/rotate/scale) —
-  no per-frame array allocation, no per-frame trigonometry over the full
-  point set.
+  Motion has two layers:
+    1. An engrave-in reveal on mount — rings are cut in from the centre
+       outward, each sweeping around the disc like a rose-engine pass
+       (REVEAL_MS total, skipped entirely under prefers-reduced-motion).
+    2. A persistent, near-imperceptible light drift afterwards — the lighting
+       angle creeps (one revolution per --drift-duration), so the wedge
+       shading and groove highlights slowly turn forever. Its rate scales
+       with discStrength, so "up and to the middle" genuinely strengthens
+       the animation while an engaged wing nearly stills it.
+
+  Steady-state cost stays tiny: the full carved disc is painted into an
+  offscreen layer only when its inputs (quantized light angle, strength,
+  theme, size, reveal progress) actually change; every other frame is one
+  drawImage blit.
 */
 
 // ---------------------------------------------------------------------
 // seeded PRNG — mulberry32. Deterministic, fast, no external dependency.
-// Used ONLY for tightly-bounded micro-variation between curves; never for
-// anything that would make the field non-reproducible for a given seed.
+// Used ONLY for tightly-bounded micro-variation between rings (hand-cut
+// warmth); never for anything that would make the disc non-reproducible.
 // ---------------------------------------------------------------------
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -52,169 +61,126 @@ function jitter(rand, range) {
 // ---------------------------------------------------------------------
 
 // Matches the .field-stage responsive breakpoint in landing.css — narrow
-// viewports get a lighter field (fewer curves, fewer samples per curve).
+// viewports get a lighter disc (fewer rings/sectors, fewer samples).
 const NARROW_BREAKPOINT = 640;
 
-// Each curve traces roughly 360 oscillations over TMAX (see BASE below), so
-// sampleCount must stay high enough per curve to resolve that smoothly —
-// the field's density comes from stacking several richly-detailed curves,
-// not from under-sampling many of them (under-sampling reads as a spiky
-// starburst rather than an engraved line).
 const QUALITY_TIERS = {
-  desktop: { curveCount: 11, sampleCount: 3200, emberCount: 2, emberSampleCount: 900 },
-  narrow: { curveCount: 6, sampleCount: 1600, emberCount: 1, emberSampleCount: 500 },
+  desktop: { sectorCount: 18, ringCount: 33, samplesPerSector: 70 },
+  narrow: { sectorCount: 14, ringCount: 22, samplesPerSector: 50 },
 };
-
-// Golden angle (radians) — used to spread each curve's base rotation evenly
-// around the full circle regardless of its radial scale, so the family
-// reads as a radially even engraved rosette rather than a lopsided cluster.
-const GOLDEN_ANGLE = 2.399963229728653;
 
 function tierFor(viewportWidth) {
   return viewportWidth <= NARROW_BREAKPOINT ? 'narrow' : 'desktop';
 }
 
 // ---------------------------------------------------------------------
-// base harmonograph family — the centre figure every curve perturbs.
-// Derived directly from design/plate's single-line study (gentle 2:3
-// detune, light exponential damping) rather than invented fresh.
+// pattern geometry — fan-scale ("écailles") rose-engine family.
+//
+// Ring k is a circle of base radius r_k whose radius bulges outward by
+// b_k·sin(π·u) within each sector (u = fractional position across the
+// sector), so cusps line up radially across rings — that alignment is what
+// creates the crisp wedge seams in the reference dial. b_k is a fraction of
+// the local ring gap so successive scallop rows nest like shingles without
+// crossing. The pattern is pluggable by construction: everything specific
+// to THIS pattern lives in buildRing()/createGuillocheModel() parameters.
 // ---------------------------------------------------------------------
-const BASE = Object.freeze({
-  f1: 2.0,
-  f2: 3.008,
-  f3: 3.0,
-  f4: 2.006,
-  p1: 0.0,
-  p2: 1.94,
-  p3: 0.7,
-  p4: 2.42,
-  d: 0.0019,
-});
 
-// Halved from design/plate's single-curve TMAX (760) so each of the many
-// curves in the field keeps enough samples-per-oscillation to read as an
-// engraved line rather than an aliased, spiky scribble — sampleCount above
-// is tuned against this value, not against the original single-line study.
-const TMAX = 380;
+const RADIUS_INNER = 0.055;
+const RADIUS_OUTER = 0.97;
+const RADIUS_POWER = 0.92; // <1 packs rings slightly tighter toward centre
+const BULGE_FRACTION = 0.72; // scallop apex reach, as a fraction of ring gap
 
-// The ember accent is a handful of SEPARATE, much smaller/shorter curves —
-// not a recoloured subset of the web curves — so it reads as one delicate
-// concentrated point of colour rather than a solid painted disc (a dense
-// harmonograph curve fills its own envelope solid once it completes enough
-// oscillations, which is the right look for the silver web but wrong for a
-// single colour event).
-const TMAX_EMBER = 46;
+function buildRing(rand, { baseRadius, gap, sectorCount, samplesPerSector }) {
+  // Jitter stays tiny: engine turning is machine-precise, and this audience
+  // can tell. Just enough micro-variation that rings don't read stamped.
+  const bulge = gap * BULGE_FRACTION * (1 + jitter(rand, 0.015));
+  const radius = baseRadius + jitter(rand, gap * 0.04);
+
+  const sampleCount = sectorCount * samplesPerSector;
+  const points = new Float32Array((sampleCount + 1) * 2);
+  let pathLength = 0;
+  let prevX = 0;
+  let prevY = 0;
+
+  for (let s = 0; s <= sampleCount; s++) {
+    const theta = (s / sampleCount) * Math.PI * 2;
+    const u = (s % samplesPerSector) / samplesPerSector;
+    const rho = radius + bulge * Math.sin(Math.PI * u);
+    const x = rho * Math.cos(theta);
+    const y = rho * Math.sin(theta);
+    points[s * 2] = x;
+    points[s * 2 + 1] = y;
+    if (s > 0) pathLength += Math.hypot(x - prevX, y - prevY);
+    prevX = x;
+    prevY = y;
+  }
+
+  return { points, radius, bulge, pathLength };
+}
 
 /**
  * Pure geometry + seed model. No canvas, no DOM, no Date/performance calls —
  * deterministic given {seed, viewport, quality}. Safe to call from plain
  * Node for unit testing.
  *
- * Returns { seed, tier, curveCount, sampleCount, curves }, where each curve
- * is { points: Float32Array, scale, rotationBase, driftCyclesPerDuration,
- * driftSign, isEmber }. `points` are in unit space (roughly -1..1); the
- * renderer scales them by the live canvas radius at draw time so ordinary
- * resizes never require regenerating this array.
+ * Returns { seed, tier, sectorCount, ringCount, rings }, where each ring is
+ * { points: Float32Array, radius, bulge, pathLength } in unit space
+ * (radii 0..1); the renderer scales by the live pixel radius at draw time
+ * so ordinary resizes never regenerate this data.
  */
-function buildCurve(rand, { sampleCount, tmax, spread, scaleBase, scaleRange, index, indexCount, isEmber }) {
-  const f2 = BASE.f2 + jitter(rand, 0.01);
-  const f4 = BASE.f4 + jitter(rand, 0.01);
-  const p1 = BASE.p1 + jitter(rand, 0.18);
-  const p2 = BASE.p2 + jitter(rand, 0.18);
-  const p3 = BASE.p3 + jitter(rand, 0.18);
-  const p4 = BASE.p4 + jitter(rand, 0.18);
-  const d = Math.max(0.0006, BASE.d + jitter(rand, 0.0007));
-
-  const scale = scaleBase - spread * scaleRange + jitter(rand, scaleRange * 0.06);
-  // Rotation is spread with the golden angle rather than tied to `spread`,
-  // so rings of every size land at different angles instead of clustering
-  // along one side of the field.
-  const rotationBase = (index * GOLDEN_ANGLE) % (Math.PI * 2) + jitter(rand, 0.05);
-
-  // Motion is expressed as "rotations per --drift-duration token", not a
-  // raw rad/ms rate, so the CSS motion token actually controls speed.
-  // mountGuilloche() converts this to an angular rate once it knows the
-  // live drift-duration value.
-  const driftCyclesPerDuration = 0.12 + rand() * 0.35;
-  const driftSign = rand() < 0.5 ? -1 : 1;
-
-  const points = new Float32Array((sampleCount + 1) * 2);
-  for (let s = 0; s <= sampleCount; s++) {
-    const t = (s / sampleCount) * tmax;
-    const e = Math.exp(-d * t);
-    const x = (Math.sin(BASE.f1 * t + p1) + Math.sin(f2 * t + p2)) * 0.5 * e;
-    const y = (Math.sin(BASE.f3 * t + p3) + Math.sin(f4 * t + p4)) * 0.5 * e;
-    points[s * 2] = x;
-    points[s * 2 + 1] = y;
-  }
-
-  return { points, scale, rotationBase, driftCyclesPerDuration, driftSign, isEmber };
-}
-
 function createGuillocheModel({ seed = 133769, viewport = { width: 1280, height: 800 }, quality } = {}) {
   const tier = quality && QUALITY_TIERS[quality] ? quality : tierFor(viewport.width);
-  const { curveCount, sampleCount, emberCount, emberSampleCount } = QUALITY_TIERS[tier];
+  const { sectorCount, ringCount, samplesPerSector } = QUALITY_TIERS[tier];
   const rand = mulberry32(seed);
 
-  const curves = [];
-
-  // Silver web: a concentric family of richly-detailed curves, outer curves
-  // near full scale shrinking toward the centre — reads as an engine-turned
-  // engraving rather than a single overlapping tangle of same-size lines.
-  for (let i = 0; i < curveCount; i++) {
-    const spread = curveCount <= 1 ? 0 : i / (curveCount - 1); // 0 (outer) -> 1 (inner)
-    curves.push(
-      buildCurve(rand, {
-        sampleCount,
-        tmax: TMAX,
-        spread,
-        scaleBase: 1.0,
-        scaleRange: 0.5,
-        index: i,
-        isEmber: false,
-      })
-    );
+  const rings = [];
+  for (let k = 0; k < ringCount; k++) {
+    const t0 = ringCount <= 1 ? 0 : k / (ringCount - 1);
+    const t1 = ringCount <= 1 ? 1 : Math.min(1, (k + 1) / (ringCount - 1));
+    const baseRadius = RADIUS_INNER + (RADIUS_OUTER - RADIUS_INNER) * Math.pow(t0, RADIUS_POWER);
+    const nextRadius = RADIUS_INNER + (RADIUS_OUTER - RADIUS_INNER) * Math.pow(t1, RADIUS_POWER);
+    const gap = Math.max(0.004, nextRadius - baseRadius);
+    rings.push(buildRing(rand, { baseRadius, gap, sectorCount, samplesPerSector }));
   }
 
-  // Ember accent: separate, much shorter/smaller curves (own tmax + sample
-  // count) so the one permitted colour event stays a delicate concentrated
-  // point rather than a solid painted disc.
-  for (let i = 0; i < emberCount; i++) {
-    const spread = emberCount <= 1 ? 0 : i / (emberCount - 1);
-    curves.push(
-      buildCurve(rand, {
-        sampleCount: emberSampleCount,
-        tmax: TMAX_EMBER,
-        spread,
-        scaleBase: 0.24,
-        scaleRange: 0.1,
-        index: curveCount + i,
-        isEmber: true,
-      })
-    );
-  }
-
-  return { seed, tier, curveCount, sampleCount, curves };
+  return { seed, tier, sectorCount, ringCount, rings };
 }
 
 // ---------------------------------------------------------------------
-// rendering — browser-only half. Builds cached Path2D geometry once per
-// model and repaints per tick using only cheap ctx transforms.
+// rendering — browser-only half.
 // ---------------------------------------------------------------------
 
-// Calm neutral fallback so the field never looks broken if mounted before
-// Slice C's Cape Town colour layer supplies a live theme.
-const DEFAULT_THEME = Object.freeze({ h: 18, s: 55, l: 48 });
-
-const LINE_COLOR_OUTER = 'rgba(236, 234, 230, 0.14)';
-const LINE_COLOR_INNER = 'rgba(236, 234, 230, 0.22)';
+// Calm neutral fallback so the disc never looks broken if mounted before
+// the Cape Town colour layer supplies a live theme.
+const DEFAULT_THEME = Object.freeze({ h: 220, s: 40, l: 44 });
 
 const DEFAULT_DRIFT_DURATION_MS = 240000; // matches --drift-duration fallback
 
-function buildPaths(model, driftDurationMs) {
-  return model.curves.map((curve) => {
+// Engrave-in reveal: total duration, and the per-ring sweep window as a
+// fraction of overall progress (ring k begins its cut at 0.75·k/(K-1) and
+// completes over the following 0.25).
+const REVEAL_MS = 4400;
+const RING_SWEEP_WINDOW = 0.25;
+
+// Base disc rotation so each ring's cut begins at 12 o'clock, not 3.
+const START_ANGLE = -Math.PI / 2;
+
+// Strength mapping (see assets/js/hero-intensity.js for the state space:
+// floor 0.10, idle 0.82, ceiling 1.0). presence drives line/fill alpha;
+// saturation drains faster than the linework so a fully-engaged wing leaves
+// an achromatic ghost of the engraving, never a coloured one.
+function presenceOf(strength) {
+  return Math.max(0, Math.min(1, (strength - 0.1) / 0.9));
+}
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function buildRingPaths(model) {
+  return model.rings.map((ring) => {
     const path = new Path2D();
-    const { points } = curve;
+    const { points } = ring;
     const sampleCount = points.length / 2 - 1;
     for (let s = 0; s <= sampleCount; s++) {
       const x = points[s * 2];
@@ -222,22 +188,45 @@ function buildPaths(model, driftDurationMs) {
       if (s === 0) path.moveTo(x, y);
       else path.lineTo(x, y);
     }
-    const driftRate = (curve.driftCyclesPerDuration * curve.driftSign * 2 * Math.PI) / driftDurationMs;
-    return {
-      path,
-      scale: curve.scale,
-      rotationBase: curve.rotationBase,
-      driftRate,
-      isEmber: curve.isEmber,
-    };
+    return { path, pathLength: ring.pathLength, radius: ring.radius };
   });
 }
 
+// One Path2D of faint radial seam segments along the aligned scallop cusps.
+function buildSeamPath(model) {
+  const path = new Path2D();
+  for (let j = 0; j < model.sectorCount; j++) {
+    const angle = (j / model.sectorCount) * Math.PI * 2;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    path.moveTo(cos * RADIUS_INNER, sin * RADIUS_INNER);
+    path.lineTo(cos * RADIUS_OUTER, sin * RADIUS_OUTER);
+  }
+  return path;
+}
+
+// Annular wedge fills used for the per-sector light play.
+function buildWedgePaths(model) {
+  const wedges = [];
+  const r0 = RADIUS_INNER * 0.9;
+  const r1 = RADIUS_OUTER + 0.015;
+  for (let j = 0; j < model.sectorCount; j++) {
+    const a0 = (j / model.sectorCount) * Math.PI * 2;
+    const a1 = ((j + 1) / model.sectorCount) * Math.PI * 2;
+    const path = new Path2D();
+    path.arc(0, 0, r1, a0, a1);
+    path.arc(0, 0, r0, a1, a0, true);
+    path.closePath();
+    wedges.push({ path, midAngle: (a0 + a1) / 2 });
+  }
+  return wedges;
+}
+
 /**
- * Mounts a live guilloché field on `canvas`. Returns a controller with
- * resize/pause/resume/setTheme/destroy. Never throws for ordinary inputs
- * except when the 2d context truly cannot be created — callers (landing.js)
- * are expected to wrap this in try/catch and fall back to the static
+ * Mounts a live carved guilloché disc on `canvas`. Returns a controller
+ * with resize/pause/resume/setTheme/setStrength/destroy. Never throws for
+ * ordinary inputs except when the 2d context truly cannot be created —
+ * callers (landing.js) wrap this in try/catch and fall back to the static
  * placeholder on any failure.
  */
 function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = {}) {
@@ -246,22 +235,22 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
 
   const reducedMotion = !!motion.reduced;
   const driftDurationMs = Number(motion.driftDuration) > 0 ? Number(motion.driftDuration) : DEFAULT_DRIFT_DURATION_MS;
+  const lightRateBase = (Math.PI * 2) / driftDurationMs;
 
   let currentModel = model;
-  let paths = buildPaths(currentModel, driftDurationMs);
+  let ringPaths = buildRingPaths(currentModel);
+  let seamPath = buildSeamPath(currentModel);
+  let wedgePaths = buildWedgePaths(currentModel);
   let currentTheme = { ...DEFAULT_THEME, ...theme };
 
-  // discStrength (see assets/js/hero-intensity.js) -- 1 is the full resting
-  // appearance this controller has always drawn; landing.js drives this
-  // down toward hero-intensity.js's DISC_FLOOR as the pointer/keyboard
-  // engages a wing, and back up as it returns toward the disc/idle. Applied
-  // purely as a per-frame alpha scale in draw() below -- never reallocates
-  // geometry, never changes curveCount/sampleCount.
+  // discStrength from hero-intensity.js — floor 0.10, idle 0.82, max 1.
+  // The instrument shell never calls setStrength, so it stays at full.
   let strength = 1;
 
   let W = 0;
   let H = 0;
   let R = 0;
+  let dpr = 1;
 
   let rafId = null;
   let paused = false;
@@ -269,68 +258,186 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
   let startTime = null;
   let elapsedAccum = 0;
 
+  // Light angle is integrated (not derived from elapsed directly) because
+  // its rate varies live with strength — the "vigor" channel.
+  let lightAngle = Math.PI * 0.32;
+  let lastElapsedMs = 0;
+
+  // Offscreen layer: the carved disc is repainted only when one of these
+  // quantized inputs changes; all other frames are a single blit.
+  const layer = document.createElement('canvas');
+  const layerCtx = layer.getContext('2d');
+  let layerKey = '';
+
   function applySize(viewport) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = Math.max(1, viewport.width);
     H = Math.max(1, viewport.height);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    R = Math.min(W, H) * 0.42;
+    layer.width = canvas.width;
+    layer.height = canvas.height;
+    layerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R = Math.min(W, H) * 0.46;
+    layerKey = '';
   }
 
   function currentElapsed() {
-    if (reducedMotion || startTime === null) return 0;
+    if (startTime === null) return 0;
     return paused ? elapsedAccum : performance.now() - startTime;
   }
 
-  function draw(elapsedMs) {
-    ctx.clearRect(0, 0, W, H);
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
+  function revealProgress(elapsedMs) {
+    if (reducedMotion) return 1;
+    return easeOutCubic(Math.max(0, Math.min(1, elapsedMs / REVEAL_MS)));
+  }
 
-    const emberColor = `hsl(${currentTheme.h} ${currentTheme.s}% ${currentTheme.l}%)`;
+  // Paints the full carved disc into the offscreen layer.
+  function paintLayer(reveal) {
+    const g = layerCtx;
+    g.clearRect(0, 0, W, H);
 
-    // Web lines fade toward a calm floor as strength drops but never below
-    // it ("fading toward calm, never vanishing abruptly" -- the disc's own
-    // hero-intensity.js floor never reaches 0 either). The ember colour
-    // event recedes all the way toward 0 alpha so the extremes read as pure
-    // achromatic texture with no colour at all.
-    const webAlphaScale = 0.28 + 0.72 * strength;
-    const emberAlphaScale = strength;
+    const presence = presenceOf(strength);
+    const satScale = Math.pow(presence, 1.2);
+    const lineAlpha = 0.18 + 0.82 * presence;
+    const { h } = currentTheme;
+    const s = currentTheme.s * satScale;
+    const l = currentTheme.l;
 
-    for (const c of paths) {
-      const radius = R * c.scale;
-      if (radius <= 0) continue;
-      const drift = reducedMotion ? 0 : c.driftRate * elapsedMs;
-      ctx.save();
-      ctx.translate(W / 2, H / 2);
-      ctx.rotate(c.rotationBase + drift);
-      ctx.scale(radius, radius);
-      ctx.lineWidth = (c.isEmber ? 1.1 : 0.75) / radius;
-      ctx.globalAlpha = c.isEmber ? 0.55 * emberAlphaScale : webAlphaScale;
-      ctx.strokeStyle = c.isEmber ? emberColor : c.scale > 0.7 ? LINE_COLOR_OUTER : LINE_COLOR_INNER;
-      ctx.stroke(c.path);
-      ctx.restore();
+    // Material appears early in the reveal, before the rings cut in.
+    const fillIn = reducedMotion ? 1 : Math.max(0, Math.min(1, reveal / 0.3));
+    const fillAlpha = (0.12 + 0.88 * presence) * fillIn;
+
+    g.save();
+    g.translate(W / 2, H / 2);
+
+    // 1. Base material: radial gradient, lighter crown -> deeper rim, with
+    //    its own soft alpha fade at the circumference (self-fading disc).
+    const grad = g.createRadialGradient(0, 0, 0, 0, 0, R);
+    grad.addColorStop(0, `hsla(${h} ${s}% ${Math.min(94, l + 6)}% / ${fillAlpha})`);
+    grad.addColorStop(0.5, `hsla(${h} ${s}% ${l}% / ${fillAlpha})`);
+    grad.addColorStop(0.88, `hsla(${h} ${s}% ${Math.max(4, l - 12)}% / ${fillAlpha * 0.9})`);
+    grad.addColorStop(1, `hsla(${h} ${s}% ${Math.max(4, l - 16)}% / 0)`);
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(0, 0, R, 0, Math.PI * 2);
+    g.fill();
+
+    g.rotate(START_ANGLE);
+    g.scale(R, R);
+
+    // 2. Wedge light play: each sector shades by its angle to the light.
+    for (const w of wedgePaths) {
+      const m = Math.cos(w.midAngle + START_ANGLE - lightAngle); // -1..1
+      const a = 0.075 * Math.abs(m) * fillIn * (0.35 + 0.65 * presence);
+      if (a < 0.004) continue;
+      g.fillStyle = m > 0 ? `hsla(0 0% 100% / ${a})` : `hsla(0 0% 0% / ${a})`;
+      g.fill(w.path);
     }
+
+    // 3. Radial seams along the cusp columns — faint machined hairlines.
+    g.lineWidth = 0.6 / R;
+    g.strokeStyle = `hsla(${h} ${s * 0.5}% ${Math.max(4, l - 24)}% / ${0.35 * lineAlpha * fillIn})`;
+    g.stroke(seamPath);
+
+    // 4. The grooves: each ring stroked twice — shadow away from the light,
+    //    highlight toward it — so the cuts read as incised, not printed.
+    const K = ringPaths.length;
+    const off = 0.8 / R;
+    const shadowX = -Math.cos(lightAngle) * off;
+    const shadowY = -Math.sin(lightAngle) * off;
+    const lightX = Math.cos(lightAngle) * off * 0.7;
+    const lightY = Math.sin(lightAngle) * off * 0.7;
+    const shadowStyle = `hsla(${h} ${s}% ${Math.max(3, l - 30)}% / ${0.78 * lineAlpha})`;
+    const highlightStyle = `hsla(${h} ${Math.min(100, s * 0.75)}% ${Math.min(97, l + 30)}% / ${0.62 * lineAlpha})`;
+
+    for (let k = 0; k < K; k++) {
+      const ring = ringPaths[k];
+      let sweep = 1;
+      if (reveal < 1) {
+        const start = (0.75 * k) / Math.max(1, K - 1);
+        sweep = Math.max(0, Math.min(1, (reveal - start) / RING_SWEEP_WINDOW));
+        if (sweep <= 0) continue;
+        if (sweep < 1) g.setLineDash([sweep * ring.pathLength, ring.pathLength]);
+      }
+
+      g.save();
+      g.translate(shadowX, shadowY);
+      g.lineWidth = 0.9 / R;
+      g.strokeStyle = shadowStyle;
+      g.stroke(ring.path);
+      g.restore();
+
+      g.save();
+      g.translate(lightX, lightY);
+      g.lineWidth = 0.65 / R;
+      g.strokeStyle = highlightStyle;
+      g.stroke(ring.path);
+      g.restore();
+
+      if (sweep < 1) g.setLineDash([]);
+    }
+
+    g.restore();
+  }
+
+  function paint(elapsedMs) {
+    // Integrate the light angle: its rate scales with strength ("vigor"),
+    // so up-and-centred visibly quickens the turning while an engaged wing
+    // nearly stills it. dt is clamped so a background tab resuming after
+    // hours doesn't produce one giant jump.
+    const dt = Math.max(0, Math.min(1000, elapsedMs - lastElapsedMs));
+    lastElapsedMs = elapsedMs;
+    if (!reducedMotion) {
+      lightAngle += dt * lightRateBase * (0.35 + 0.65 * strength);
+    }
+
+    const reveal = revealProgress(elapsedMs);
+
+    // Quantized repaint key: while this is stable, frames are pure blits.
+    const key = [
+      reveal < 1 ? elapsedMs.toFixed(0) : 'done',
+      Math.round(lightAngle / 0.013),
+      Math.round(strength * 250),
+      currentTheme.h,
+      currentTheme.s,
+      currentTheme.l,
+      W,
+      H,
+    ].join('|');
+
+    if (key !== layerKey) {
+      paintLayer(reveal);
+      layerKey = key;
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(layer, 0, 0, layer.width, layer.height, 0, 0, W, H);
   }
 
   function loop(now) {
     if (destroyed || paused) return;
     if (startTime === null) startTime = now;
-    draw(now - startTime);
+    paint(now - startTime);
     rafId = requestAnimationFrame(loop);
+  }
+
+  function redrawNow() {
+    paint(currentElapsed());
   }
 
   function resize(viewport) {
     if (destroyed) return;
     const nextTier = tierFor(viewport.width);
-    applySize(viewport);
     if (nextTier !== currentModel.tier) {
       currentModel = createGuillocheModel({ seed: currentModel.seed, viewport, quality: nextTier });
-      paths = buildPaths(currentModel, driftDurationMs);
+      ringPaths = buildRingPaths(currentModel);
+      seamPath = buildSeamPath(currentModel);
+      wedgePaths = buildWedgePaths(currentModel);
     }
-    draw(currentElapsed());
+    applySize(viewport);
+    redrawNow();
   }
 
   function pause() {
@@ -352,18 +459,14 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
 
   function setTheme(nextTheme) {
     currentTheme = { ...currentTheme, ...nextTheme };
-    if (reducedMotion || paused || rafId === null) draw(currentElapsed());
+    if (reducedMotion || paused || rafId === null) redrawNow();
   }
 
-  // Same seam/pattern as setTheme() above: cheap per-frame state, no
-  // geometry rebuild, and an immediate redraw only when the loop isn't
-  // already about to paint a frame on its own (paused, reduced motion, or
-  // not yet started).
   function setStrength(nextStrength) {
     const clamped = Math.max(0, Math.min(1, Number(nextStrength)));
     if (clamped === strength) return;
     strength = clamped;
-    if (reducedMotion || paused || rafId === null) draw(currentElapsed());
+    if (reducedMotion || paused || rafId === null) redrawNow();
   }
 
   function destroy() {
@@ -378,10 +481,13 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
     width: canvas.clientWidth || (model.tier === 'narrow' ? 360 : 1280),
     height: canvas.clientHeight || (model.tier === 'narrow' ? 480 : 800),
   });
-  // First frame renders immediately and fully-formed (no progressive
-  // reveal): this is also exactly what prefers-reduced-motion shows forever.
-  draw(0);
-  if (!reducedMotion) {
+
+  if (reducedMotion) {
+    // One finished static plate — the reveal is skipped entirely, exactly
+    // what prefers-reduced-motion shows forever.
+    paint(REVEAL_MS);
+  } else {
+    paint(0);
     rafId = requestAnimationFrame(loop);
   }
 

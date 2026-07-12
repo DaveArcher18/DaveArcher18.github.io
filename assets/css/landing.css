@@ -290,15 +290,14 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  /* Soft radial fade: the engraving (placeholder svg or, once mounted,
-     the live canvas) thins out and dissolves toward the circumference
-     into the surrounding void rather than stopping at a hard edge.
-     `closest-side` keeps the fade circular even though the disc's own
-     box is taller than it is wide on desktop. Approximated with CSS here;
-     the canvas's own detail/opacity fading toward calm is next slice's
-     job (assets/js/hero-intensity.js wiring). */
-  -webkit-mask-image: radial-gradient(circle closest-side at center, #000 0%, #000 52%, transparent 84%);
-  mask-image: radial-gradient(circle closest-side at center, #000 0%, #000 52%, transparent 84%);
+  /* Gentle circular vignette only: the live canvas paints its own
+     soft-fading disc rim (guilloche.js base-fill gradient reaches alpha 0
+     at the disc radius), so this mask is a safety net that keeps the
+     placeholder svg and any canvas overdraw dissolving into the void
+     rather than stopping at the box edge. `closest-side` keeps it circular
+     even though the disc's own box is taller than it is wide on desktop. */
+  -webkit-mask-image: radial-gradient(circle closest-side at center, #000 0%, #000 66%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side at center, #000 0%, #000 66%, transparent 100%);
 }
 
 @media (min-width: 641px) {
