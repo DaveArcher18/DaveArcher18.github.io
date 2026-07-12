@@ -16,6 +16,11 @@
   --ink: #ECEAE6;
   --ink-soft: #B9B6AE;
   --ink-muted: #7D7A72;
+  /* ink-muted itself clears AA (4.5:1+) against --surface-void (footer,
+     wing-page__back) but only reaches ~4.40:1 against the lighter
+     --surface-raised the wing tiles sit on — below the 4.5:1 AA floor for
+     normal-size body text. This token is for that one surface only. */
+  --ink-muted-on-raised: #8B8880;
   --ink-faint: #4A4842;
   --hairline: rgba(236, 234, 230, 0.12);
   --hairline-soft: rgba(236, 234, 230, 0.06);
@@ -301,7 +306,7 @@
 
 .wing__meta {
   font-size: 0.92rem;
-  color: var(--ink-muted);
+  color: var(--ink-muted-on-raised);
   max-width: 34ch;
   line-height: 1.5;
 }

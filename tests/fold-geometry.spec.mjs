@@ -67,3 +67,39 @@ test('mobile v1 uses the shorter field-stage clamp and still shows the full intr
   await expect(page.locator('a.wing--maths')).toBeVisible();
   await expect(page.locator('a.wing--ai')).toBeVisible();
 });
+
+// 03-ACCEPTANCE-AND-QA.md section F explicitly calls out this short
+// landscape viewport: "the introduction must remain reachable even if the
+// ideal fold composition cannot be preserved." At 844x390 the >640px
+// field-stage rule applies (88svh), leaving very little height before the
+// fold — this test doesn't require the ideal composition, only that the
+// h1 and both wing entrances are reachable by ordinary scrolling.
+test('short landscape 844x390: introduction remains reachable via scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/');
+
+  await expect(page.locator('h1')).toHaveCount(1);
+
+  const { scrollHeight, clientHeight } = await page.evaluate(() => ({
+    scrollHeight: document.documentElement.scrollHeight,
+    clientHeight: document.documentElement.clientHeight,
+  }));
+  // the page must actually be scrollable here -- otherwise "reachable via
+  // scroll" would be vacuously true because everything is already visible
+  expect(scrollHeight).toBeGreaterThan(clientHeight);
+
+  await page.locator('h1').scrollIntoViewIfNeeded();
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('h1')).toHaveText("Hi, I'm David.");
+
+  await page.locator('.wings').scrollIntoViewIfNeeded();
+  await expect(page.locator('a.wing--maths')).toBeVisible();
+  await expect(page.locator('a.wing--ai')).toBeVisible();
+
+  // no horizontal overflow introduced by the short, wide viewport either
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+});
