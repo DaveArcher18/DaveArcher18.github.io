@@ -59,13 +59,15 @@ test('idle default: both wing textures sit at the calm baseline before any inter
   expect(Math.abs(mathsOpacity - CALM_BASELINE)).toBeLessThan(TOLERANCE);
 });
 
-test('pointer moved up-and-toward AI raises --ai-strength and the panel texture opacity, while --maths-strength recedes', async ({
+test('pointer over the AI wing at LABEL height (mid-hero) raises --ai-strength and the panel texture opacity, while --maths-strength recedes', async ({
   page,
 }) => {
-  const stageBox = await page.locator('.field-stage').boundingBox();
+  // Mid-height is exactly where the wing labels sit — this height used to
+  // be a dead zone under the old midline model, which read as "nothing
+  // happens" in live QA. It must cross-fade like anywhere else now.
   const aiBox = await page.locator('a.field-column--ai').boundingBox();
 
-  await page.mouse.move(aiBox.x + aiBox.width * 0.9, nearTopY(stageBox), { steps: 8 });
+  await page.mouse.move(aiBox.x + aiBox.width * 0.9, aiBox.y + aiBox.height * 0.5, { steps: 8 });
 
   await expect.poll(() => readStrength(page, '--ai-strength'), { timeout: 3000 }).toBeGreaterThan(0.7);
   await expect.poll(() => readStrength(page, '--maths-strength'), { timeout: 3000 }).toBeLessThan(0.1);
@@ -74,13 +76,10 @@ test('pointer moved up-and-toward AI raises --ai-strength and the panel texture 
     .toBeGreaterThan(0.7);
 });
 
-test('pointer moved up-and-toward Mathematics raises --maths-strength and the chalk texture opacity, while --ai-strength recedes (mirror of AI)', async ({
-  page,
-}) => {
-  const stageBox = await page.locator('.field-stage').boundingBox();
+test('pointer over the Mathematics wing at label height mirrors the AI case', async ({ page }) => {
   const mathsBox = await page.locator('a.field-column--maths').boundingBox();
 
-  await page.mouse.move(mathsBox.x + mathsBox.width * 0.1, nearTopY(stageBox), { steps: 8 });
+  await page.mouse.move(mathsBox.x + mathsBox.width * 0.1, mathsBox.y + mathsBox.height * 0.5, { steps: 8 });
 
   await expect.poll(() => readStrength(page, '--maths-strength'), { timeout: 3000 }).toBeGreaterThan(0.7);
   await expect.poll(() => readStrength(page, '--ai-strength'), { timeout: 3000 }).toBeLessThan(0.1);
@@ -89,34 +88,39 @@ test('pointer moved up-and-toward Mathematics raises --maths-strength and the ch
     .toBeGreaterThan(0.7);
 });
 
-test('pointer at or below the vertical midline is a flat calm baseline regardless of x', async ({ page }) => {
+test('horizontal cross-fade works at every height: the AI wing engages near the bottom of the hero too', async ({
+  page,
+}) => {
   const stageBox = await page.locator('.field-stage').boundingBox();
-
-  // First move somewhere clearly engaged (up-and-toward AI) so the system
-  // is away from idle -- then prove that dropping below the midline snaps
-  // it back to the flat baseline no matter which side x sits on.
   const aiBox = await page.locator('a.field-column--ai').boundingBox();
+
+  await page.mouse.move(aiBox.x + aiBox.width * 0.9, stageBox.y + stageBox.height * 0.9, { steps: 8 });
+
+  await expect.poll(() => readStrength(page, '--ai-strength'), { timeout: 3000 }).toBeGreaterThan(0.7);
+  await expect.poll(() => readStrength(page, '--maths-strength'), { timeout: 3000 }).toBeLessThan(0.1);
+});
+
+test('returning the pointer to the disc centre after engaging a wing settles back to the calm baseline', async ({
+  page,
+}) => {
+  const stageBox = await page.locator('.field-stage').boundingBox();
+  const aiBox = await page.locator('a.field-column--ai').boundingBox();
+  const discBox = await page.locator('a.field-disc').boundingBox();
+
+  // Engage AI first so the system is away from idle...
   await page.mouse.move(aiBox.x + aiBox.width * 0.9, nearTopY(stageBox), { steps: 8 });
   await expect.poll(() => readStrength(page, '--ai-strength'), { timeout: 3000 }).toBeGreaterThan(0.7);
 
-  const belowY = stageBox.y + stageBox.height * 0.75;
-
-  await page.mouse.move(stageBox.x + stageBox.width * 0.85, belowY, { steps: 8 });
+  // ...then prove that parking over the disc centre redistributes the
+  // energy back: both wings settle to their calm baseline.
+  await page.mouse.move(discBox.x + discBox.width * 0.5, discBox.y + discBox.height * 0.55, { steps: 8 });
   await expect
     .poll(() => readStrength(page, '--ai-strength'), { timeout: 3000 })
     .toBeLessThan(CALM_BASELINE + TOLERANCE);
-  await expect
-    .poll(() => readStrength(page, '--maths-strength'), { timeout: 3000 })
-    .toBeLessThan(CALM_BASELINE + TOLERANCE);
-
-  await page.mouse.move(stageBox.x + stageBox.width * 0.15, belowY, { steps: 8 });
-  await expect
-    .poll(() => readStrength(page, '--ai-strength'), { timeout: 3000 })
-    .toBeGreaterThan(CALM_BASELINE - TOLERANCE);
-  const aiLeft = await readStrength(page, '--ai-strength');
-  const mathsLeft = await readStrength(page, '--maths-strength');
-  expect(Math.abs(aiLeft - CALM_BASELINE)).toBeLessThan(TOLERANCE);
-  expect(Math.abs(mathsLeft - CALM_BASELINE)).toBeLessThan(TOLERANCE);
+  const ai = await readStrength(page, '--ai-strength');
+  const maths = await readStrength(page, '--maths-strength');
+  expect(Math.abs(ai - CALM_BASELINE)).toBeLessThan(TOLERANCE);
+  expect(Math.abs(maths - CALM_BASELINE)).toBeLessThan(TOLERANCE);
 });
 
 test('keyboard focus snap: focusing AI Engineering reaches the same end-state a pointer resting on that side would', async ({

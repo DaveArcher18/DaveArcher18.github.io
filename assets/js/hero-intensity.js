@@ -4,50 +4,52 @@
   One pure function, no DOM/canvas/rAF/Date/Math.random: it maps a pointer
   position within the hero (plus an optional keyboard-focus override) to
   three output strengths in [0, 1] — discStrength, aiStrength, mathsStrength.
-  Later slices sample this on a throttled rAF tick and feed the numbers to
+  landing.js samples this on a throttled rAF tick and feeds the numbers to
   the guilloché canvas (disc) and CSS custom properties (the two texture
   columns) — none of that lives here.
 
   Model
   -----
-  Only vertical position ABOVE the hero's vertical midline is meaningful.
-  At or below the midline the system is flat and calm regardless of x:
-  discStrength sits at its normal resting (idle) value and both wings sit at
-  a low calm baseline. This is exactly the idle/default state too, so idle
-  and "pointer parked in the lower half" read identically.
+  Horizontal position works at EVERY height inside the hero (the earlier
+  midline dead-zone made the exact height of the wing labels inert, which
+  read as "nothing happens" — that rule is gone). Two normalized numbers
+  describe the pointer:
 
-  Above the midline, two normalized numbers describe the pointer:
-    vf — vertical progress from the midline (0) to the top edge (1)
-    hx — horizontal offset from the disc's centre, in [-1, 1]
-         (negative = toward Mathematics/left, positive = toward AI/right)
+    hx     — horizontal offset from the disc's centre, in [-1, 1]
+             (negative = toward Mathematics/left, positive = toward AI/right)
+    vBoost — vertical proximity to the top edge, 0 at/below the disc's
+             centre height rising to 1 at the very top
 
-  The three outputs are a barycentric blend of three corner states —
-  idle-corner (disc maximal, wings calm), ai-corner (ai maximal, disc and
-  maths both receded), maths-corner (mirror of ai-corner) — with blend
-  weights wIdle = 1 - vf*|hx|, wAi = vf*max(hx,0), wMaths = vf*max(-hx,0).
-  That keeps it one conserved, reciprocal energy redistributing between the
-  three destinations rather than three independent dials, and it falls out
-  of the same weights whether the pointer sits exactly at the midline
-  (wIdle = 1 there for any hx) or dead centre at the top (wIdle = 1 there
-  for any vf).
+  Wing engagement is a smoothstep of |hx| between ENGAGE_START (deep inside
+  the disc, so small wiggles over the centre change nothing) and ENGAGE_FULL
+  (comfortably inside a wing column). The engaged wing rises toward WING_MAX
+  while the disc recedes toward DISC_FLOOR and the other wing recedes toward
+  WING_FLOOR — one energy redistributing, reciprocal, never three
+  independent dials.
 
-  Keyboard parity: a focusedRegion of 'ai' or 'maths' snaps straight to that
-  corner state (vf=1, hx=+-1) regardless of any pointer coordinates passed
-  alongside it; 'disc' or null snaps to the idle corner.
+  "Up and to the middle strengthens the disc": the disc rests at DISC_IDLE
+  and gains headroom up to DISC_MAX as the pointer moves up while staying
+  horizontally centred (vBoost × centredness). Moving down simply returns to
+  the resting value — nothing inside the hero is ever dead.
+
+  Keyboard parity: focusedRegion 'ai'/'maths' snaps straight to that wing's
+  fully-engaged state; 'disc' snaps to the disc's strongest (up-and-centred)
+  state; null falls back to the pointer, or idle when there is none.
 */
 
-// Disc resting/idle strength — its "normal resting value" per the design
-// brief, and also its strongest reachable state (up-and-centered reinforces
-// this same ceiling rather than exceeding it).
-const DISC_IDLE = 1;
+// Disc resting/idle strength — the everyday appearance with no pointer.
+const DISC_IDLE = 0.82;
+
+// Disc ceiling, reached by moving up-and-centred (or focusing the disc).
+const DISC_MAX = 1;
+
+// Floor the disc recedes toward when a wing is fully engaged. Pronounced on
+// purpose — a subtle fade read as "nothing happened" in live QA.
+const DISC_FLOOR = 0.1;
 
 // Low calm baseline for a wing that isn't being engaged — present and
-// legible, but quiet. Also the idle-corner value for both wings.
+// legible, but quiet. Also the idle value for both wings.
 const CALM_BASELINE = 0.18;
-
-// Floor the disc recedes toward when a wing is fully engaged. Never zero —
-// "fading toward calm, never vanishing abruptly" per the design brief.
-const DISC_FLOOR = 0.12;
 
 // Ceiling a wing reaches when it is the one being engaged.
 const WING_MAX = 1;
@@ -57,6 +59,15 @@ const WING_MAX = 1;
 // merely holding its idle baseline.
 const WING_FLOOR = 0.05;
 
+// |hx| band over which wing engagement ramps 0 -> 1. The disc column spans
+// roughly |hx| < 0.56 at the built 56% width, so engagement begins well
+// inside the disc and completes just inside the wing columns.
+const ENGAGE_START = 0.25;
+const ENGAGE_FULL = 0.8;
+
+// |hx| beyond which the up-and-centred disc boost has fully faded.
+const BOOST_CENTRE_WIDTH = 0.5;
+
 function clamp01(value) {
   return Math.max(0, Math.min(1, value));
 }
@@ -65,8 +76,23 @@ function clamp01Signed(value) {
   return Math.max(-1, Math.min(1, value));
 }
 
+function smoothstep01(t) {
+  const x = clamp01(t);
+  return x * x * (3 - 2 * x);
+}
+
+function lerp(from, to, t) {
+  return from + (to - from) * t;
+}
+
 const IDLE_RESULT = Object.freeze({
   discStrength: DISC_IDLE,
+  aiStrength: CALM_BASELINE,
+  mathsStrength: CALM_BASELINE,
+});
+
+const DISC_FOCUSED_RESULT = Object.freeze({
+  discStrength: DISC_MAX,
   aiStrength: CALM_BASELINE,
   mathsStrength: CALM_BASELINE,
 });
@@ -108,28 +134,35 @@ export function computeHeroIntensities({
 } = {}) {
   if (focusedRegion === 'ai') return AI_FOCUSED_RESULT;
   if (focusedRegion === 'maths') return MATHS_FOCUSED_RESULT;
-  if (focusedRegion === 'disc') return IDLE_RESULT;
+  if (focusedRegion === 'disc') return DISC_FOCUSED_RESULT;
 
   if (pointerX == null || pointerY == null) return IDLE_RESULT;
 
-  const halfHeight = heroHeight / 2;
   const halfWidth = heroWidth / 2;
 
-  // Vertical progress from the midline (0) up to the top edge (1). At or
-  // below the midline this clamps to 0, which alone collapses wAi/wMaths to
-  // 0 and wIdle to 1 below — i.e. the flat idle baseline — for any hx.
-  const vf = halfHeight > 0 ? clamp01((halfHeight - pointerY) / halfHeight) : 0;
-
-  // Horizontal offset from the disc centre, normalized to [-1, 1].
+  // Horizontal offset from the disc centre, normalized to [-1, 1]. This is
+  // the ONLY input to wing engagement — it works identically at any height.
   const hx = halfWidth > 0 ? clamp01Signed((pointerX - discCenterX) / halfWidth) : 0;
 
-  const wAi = vf * Math.max(hx, 0);
-  const wMaths = vf * Math.max(-hx, 0);
-  const wIdle = 1 - wAi - wMaths;
+  // Wing engagement ramps smoothly across the ENGAGE band of |hx|.
+  const wWing = smoothstep01((Math.abs(hx) - ENGAGE_START) / (ENGAGE_FULL - ENGAGE_START));
+  const towardAi = hx > 0;
+
+  // "Up and to the middle": vertical proximity to the top edge, gated by
+  // horizontal centredness, lifts the disc from its resting value toward
+  // its ceiling. At or below the disc's centre height the boost is simply 0
+  // — the resting value, not a dead zone.
+  const vBoost = discCenterY > 0 ? clamp01((discCenterY - pointerY) / discCenterY) : 0;
+  const centredness = 1 - clamp01(Math.abs(hx) / BOOST_CENTRE_WIDTH);
+  const boost = vBoost * centredness;
+
+  const discBase = lerp(DISC_IDLE, DISC_MAX, boost);
+  const engagedWing = lerp(CALM_BASELINE, WING_MAX, wWing);
+  const otherWing = lerp(CALM_BASELINE, WING_FLOOR, wWing);
 
   return {
-    discStrength: wIdle * IDLE_RESULT.discStrength + wAi * AI_FOCUSED_RESULT.discStrength + wMaths * MATHS_FOCUSED_RESULT.discStrength,
-    aiStrength: wIdle * IDLE_RESULT.aiStrength + wAi * AI_FOCUSED_RESULT.aiStrength + wMaths * MATHS_FOCUSED_RESULT.aiStrength,
-    mathsStrength: wIdle * IDLE_RESULT.mathsStrength + wAi * AI_FOCUSED_RESULT.mathsStrength + wMaths * MATHS_FOCUSED_RESULT.mathsStrength,
+    discStrength: lerp(discBase, DISC_FLOOR, wWing),
+    aiStrength: towardAi ? engagedWing : otherWing,
+    mathsStrength: towardAi ? otherWing : engagedWing,
   };
 }
