@@ -69,20 +69,20 @@ const NARROW_BREAKPOINT = 640;
 // get a lighter cut of the same plate.
 const QUALITY_TIERS = {
   'fan-scale': {
-    desktop: { sectorCount: 18, ringCount: 33, samplesPerSector: 70 },
-    narrow: { sectorCount: 14, ringCount: 22, samplesPerSector: 50 },
+    desktop: { sectorCount: 18, ringCount: 36, samplesPerSector: 84 },
+    narrow: { sectorCount: 14, ringCount: 24, samplesPerSector: 56 },
   },
   barleycorn: {
-    desktop: { sectorCount: 26, ringCount: 36, samplesPerSector: 44 },
-    narrow: { sectorCount: 18, ringCount: 24, samplesPerSector: 32 },
+    desktop: { sectorCount: 26, ringCount: 40, samplesPerSector: 52 },
+    narrow: { sectorCount: 18, ringCount: 26, samplesPerSector: 36 },
   },
   flamme: {
-    desktop: { waveCount: 44, ringCount: 34, samplesPerRev: 1500 },
-    narrow: { waveCount: 32, ringCount: 22, samplesPerRev: 900 },
+    desktop: { waveCount: 44, ringCount: 38, samplesPerRev: 1800 },
+    narrow: { waveCount: 32, ringCount: 24, samplesPerRev: 1000 },
   },
   'clous-de-paris': {
-    desktop: { linesPerFamily: 29, samplesPerLine: 2 },
-    narrow: { linesPerFamily: 19, samplesPerLine: 2 },
+    desktop: { linesPerFamily: 33, samplesPerLine: 2 },
+    narrow: { linesPerFamily: 21, samplesPerLine: 2 },
   },
 };
 
@@ -285,13 +285,16 @@ function createGuillocheModel({
 // the Cape Town colour layer supplies a live theme.
 const DEFAULT_THEME = Object.freeze({ h: 220, s: 40, l: 44 });
 
-const DEFAULT_DRIFT_DURATION_MS = 240000; // matches --drift-duration fallback
+const DEFAULT_DRIFT_DURATION_MS = 380000; // matches --drift-duration fallback
 
-// Engrave-in reveal: total duration, and the per-ring sweep window as a
-// fraction of overall progress (ring k begins its cut at 0.75·k/(K-1) and
-// completes over the following 0.25).
-const REVEAL_MS = 4400;
-const RING_SWEEP_WINDOW = 0.25;
+// Engrave-in reveal: total duration, and the per-stroke sweep window as a
+// fraction of overall progress (stroke k begins its cut at 0.7·k/(K-1) and
+// completes over the following 0.3). Deliberately unhurried — the cut is
+// the show, and easeInOutCubic below gives it a slow wind-up before the
+// passes accelerate through the body of the plate.
+const REVEAL_MS = 8000;
+const RING_SWEEP_WINDOW = 0.3;
+const RING_STAGGER = 0.7;
 
 // Base disc rotation so each ring's cut begins at 12 o'clock, not 3.
 const START_ANGLE = -Math.PI / 2;
@@ -304,8 +307,8 @@ function presenceOf(strength) {
   return Math.max(0, Math.min(1, (strength - 0.1) / 0.9));
 }
 
-function easeOutCubic(t) {
-  return 1 - Math.pow(1 - t, 3);
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
 function buildStrokePaths(model) {
@@ -363,13 +366,18 @@ function buildWedgePaths(model) {
  * callers (landing.js) wrap this in try/catch and fall back to the static
  * placeholder on any failure.
  */
-function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = {}) {
+function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {}, furniture = null } = {}) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('guilloche: 2d context unavailable');
 
   const reducedMotion = !!motion.reduced;
   const driftDurationMs = Number(motion.driftDuration) > 0 ? Number(motion.driftDuration) : DEFAULT_DRIFT_DURATION_MS;
   const lightRateBase = (Math.PI * 2) / driftDurationMs;
+
+  // Watch furniture (study page): { getTime, spec } — getTime supplies the
+  // Cape Town wall clock each frame; spec describes hands/case/crystal.
+  // null means a bare plate (the vestibule's permanent state).
+  let currentFurniture = furniture && typeof furniture.getTime === 'function' ? furniture : null;
 
   let currentModel = model;
   let strokePaths = buildStrokePaths(currentModel);
@@ -417,7 +425,8 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
     layer.width = canvas.width;
     layer.height = canvas.height;
     layerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    R = Math.min(W, H) * 0.46;
+    // A cased plate cedes room to its bezel ring (outer edge ~1.13·R).
+    R = Math.min(W, H) * (currentFurniture ? 0.41 : 0.46);
     layerKey = '';
   }
 
@@ -428,7 +437,7 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
 
   function revealProgress(elapsedMs) {
     if (reducedMotion) return 1;
-    return easeOutCubic(Math.max(0, Math.min(1, (elapsedMs - revealEpochMs) / REVEAL_MS)));
+    return easeInOutCubic(Math.max(0, Math.min(1, (elapsedMs - revealEpochMs) / REVEAL_MS)));
   }
 
   // Paints the full carved disc into the offscreen layer.
@@ -465,13 +474,32 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
     g.rotate(START_ANGLE);
     g.scale(R, R);
 
-    // 2. Wedge light play: each sector shades by its angle to the light.
+    // 2a. Wedge light play: each sector shades by its angle to the light —
+    //     the faceted, plate-like tonal steps of a real dial.
     for (const w of wedgePaths) {
       const m = Math.cos(w.midAngle + START_ANGLE - lightAngle); // -1..1
-      const a = 0.075 * Math.abs(m) * fillIn * (0.35 + 0.65 * presence);
+      const a = 0.05 * Math.abs(m) * fillIn * (0.35 + 0.65 * presence);
       if (a < 0.004) continue;
       g.fillStyle = m > 0 ? `hsla(0 0% 100% / ${a})` : `hsla(0 0% 0% / ${a})`;
       g.fill(w.path);
+    }
+
+    // 2b. Conic sheen: a smooth two-lobed light band swept around the plate
+    //     with the creeping light — the continuous counterpart to the flat
+    //     facets above, and most of what makes the metal read polished.
+    if (typeof g.createConicGradient === 'function') {
+      const sheenAlpha = 0.09 * fillIn * (0.3 + 0.7 * presence);
+      const sheen = g.createConicGradient(lightAngle - START_ANGLE, 0, 0);
+      sheen.addColorStop(0, `hsla(0 0% 100% / ${sheenAlpha})`);
+      sheen.addColorStop(0.22, 'hsla(0 0% 100% / 0)');
+      sheen.addColorStop(0.5, `hsla(0 0% 0% / ${sheenAlpha * 0.8})`);
+      sheen.addColorStop(0.72, 'hsla(0 0% 0% / 0)');
+      sheen.addColorStop(0.86, `hsla(0 0% 100% / ${sheenAlpha * 0.55})`);
+      sheen.addColorStop(1, `hsla(0 0% 100% / ${sheenAlpha})`);
+      g.fillStyle = sheen;
+      g.beginPath();
+      g.arc(0, 0, 1, 0, Math.PI * 2);
+      g.fill();
     }
 
     // 3. Radial seams along the cusp columns — faint machined hairlines
@@ -497,7 +525,7 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
       const stroke = strokePaths[k];
       let sweep = 1;
       if (reveal < 1) {
-        const start = (0.75 * k) / Math.max(1, K - 1);
+        const start = (RING_STAGGER * k) / Math.max(1, K - 1);
         sweep = Math.max(0, Math.min(1, (reveal - start) / RING_SWEEP_WINDOW));
         if (sweep <= 0) continue;
         if (sweep < 1) g.setLineDash([sweep * stroke.pathLength, stroke.pathLength]);
@@ -517,10 +545,199 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
       g.stroke(stroke.path);
       g.restore();
 
-      if (sweep < 1) g.setLineDash([]);
+      if (sweep < 1) {
+        g.setLineDash([]);
+
+        // The cutting point: a hot glint riding the tip of the live pass,
+        // like the graver meeting the plate. Fades in the pass's first
+        // moments so cuts never pop into existence.
+        const raw = currentModel.strokes[k];
+        const tipIndex = Math.min(raw.points.length / 2 - 1, Math.floor(sweep * (raw.points.length / 2 - 1)));
+        const tx = raw.points[tipIndex * 2];
+        const ty = raw.points[tipIndex * 2 + 1];
+        const glintIn = Math.min(1, sweep / 0.06);
+        const glow = g.createRadialGradient(tx, ty, 0, tx, ty, 9 / R);
+        glow.addColorStop(0, `hsla(40 90% 88% / ${0.85 * glintIn})`);
+        glow.addColorStop(0.35, `hsla(35 80% 70% / ${0.28 * glintIn})`);
+        glow.addColorStop(1, 'hsla(35 80% 60% / 0)');
+        g.fillStyle = glow;
+        g.beginPath();
+        g.arc(tx, ty, 9 / R, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+
+    // 5. Case: rehaut + polished bezel ring around the plate (cached with
+    //    the layer — it only moves with the light).
+    if (currentFurniture) {
+      const rehautInner = 1.0;
+      const rehautOuter = 1.045;
+      const bezelOuter = 1.125;
+
+      // Rehaut: the dark seat between dial edge and bezel.
+      g.lineWidth = rehautOuter - rehautInner;
+      g.strokeStyle = 'hsl(0 0% 10%)';
+      g.beginPath();
+      g.arc(0, 0, (rehautInner + rehautOuter) / 2, 0, Math.PI * 2);
+      g.stroke();
+
+      // Bezel: a slim polished ring, lit by the same creeping light —
+      // dress-watch proportions, never a wall clock's rim.
+      if (typeof g.createConicGradient === 'function') {
+        const metal = g.createConicGradient(lightAngle - START_ANGLE, 0, 0);
+        metal.addColorStop(0, 'hsl(0 0% 78%)');
+        metal.addColorStop(0.18, 'hsl(0 0% 38%)');
+        metal.addColorStop(0.38, 'hsl(0 0% 64%)');
+        metal.addColorStop(0.55, 'hsl(0 0% 28%)');
+        metal.addColorStop(0.75, 'hsl(0 0% 58%)');
+        metal.addColorStop(0.92, 'hsl(0 0% 82%)');
+        metal.addColorStop(1, 'hsl(0 0% 78%)');
+        g.strokeStyle = metal;
+      } else {
+        g.strokeStyle = 'hsl(0 0% 55%)';
+      }
+      g.lineWidth = bezelOuter - rehautOuter;
+      g.beginPath();
+      g.arc(0, 0, (rehautOuter + bezelOuter) / 2, 0, Math.PI * 2);
+      g.stroke();
+
+      // Chamfer hairlines: the machined edges that make the ring precise.
+      g.lineWidth = 0.9 / R;
+      g.strokeStyle = 'hsla(0 0% 96% / 0.5)';
+      g.beginPath();
+      g.arc(0, 0, rehautOuter, 0, Math.PI * 2);
+      g.stroke();
+      g.strokeStyle = 'hsla(0 0% 8% / 0.85)';
+      g.beginPath();
+      g.arc(0, 0, bezelOuter, 0, Math.PI * 2);
+      g.stroke();
     }
 
     g.restore();
+  }
+
+  // -------------------------------------------------------------------
+  // Watch furniture — hands and crystal, drawn per frame on the main
+  // canvas over the blitted plate (the seconds hand sweeps continuously,
+  // so none of this can live in the cached layer). All achromatic steel:
+  // colour stays the dial's alone.
+  // -------------------------------------------------------------------
+
+  function drawDauphineHand(c, angle, length, halfWidth) {
+    const ridgeLit = Math.cos(angle - lightAngle) > 0;
+    c.save();
+    c.rotate(angle);
+    // Two mirrored facets meeting on the centre ridge; the lit side flips
+    // with the hand's angle to the creeping light.
+    for (const side of [-1, 1]) {
+      c.beginPath();
+      c.moveTo(0.03 * R, 0);
+      c.lineTo(0.3 * length, side * halfWidth);
+      c.lineTo(length, 0);
+      c.closePath();
+      const lit = side === 1 ? ridgeLit : !ridgeLit;
+      c.fillStyle = lit ? 'hsl(0 0% 87%)' : 'hsl(0 0% 46%)';
+      c.fill();
+    }
+    c.lineWidth = Math.max(0.75, 0.004 * R);
+    c.strokeStyle = 'hsla(0 0% 8% / 0.55)';
+    c.beginPath();
+    c.moveTo(0.03 * R, 0);
+    c.lineTo(0.3 * length, halfWidth);
+    c.lineTo(length, 0);
+    c.lineTo(0.3 * length, -halfWidth);
+    c.closePath();
+    c.stroke();
+    c.restore();
+  }
+
+  function drawFurniture(c) {
+    if (!currentFurniture) return;
+    const time = currentFurniture.getTime();
+    if (!time) return;
+
+    const TAU = Math.PI * 2;
+    const secondsAngle = START_ANGLE + (time.seconds / 60) * TAU;
+    const minutesAngle = START_ANGLE + ((time.minutes + time.seconds / 60) / 60) * TAU;
+    const hoursAngle = START_ANGLE + (((time.hours % 12) + time.minutes / 60 + time.seconds / 3600) / 12) * TAU;
+
+    c.save();
+    c.translate(W / 2, H / 2);
+
+    // Soft drop shadow under the hands lifts them off the plate.
+    c.save();
+    c.translate(2.5, 3.5);
+    c.globalAlpha = 0.28;
+    c.fillStyle = 'hsl(0 0% 4%)';
+    for (const [angle, length, halfWidth] of [
+      [hoursAngle, 0.5 * R, 0.05 * R],
+      [minutesAngle, 0.74 * R, 0.042 * R],
+    ]) {
+      c.save();
+      c.rotate(angle);
+      c.beginPath();
+      c.moveTo(0.03 * R, 0);
+      c.lineTo(0.3 * length, halfWidth);
+      c.lineTo(length, 0);
+      c.lineTo(0.3 * length, -halfWidth);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+    c.restore();
+
+    drawDauphineHand(c, hoursAngle, 0.5 * R, 0.05 * R);
+    drawDauphineHand(c, minutesAngle, 0.74 * R, 0.042 * R);
+
+    // Seconds: a fine baton with a counterweight, sweeping smoothly.
+    c.save();
+    c.rotate(secondsAngle);
+    c.lineWidth = Math.max(1, 0.007 * R);
+    c.strokeStyle = 'hsl(0 0% 82%)';
+    c.beginPath();
+    c.moveTo(-0.16 * R, 0);
+    c.lineTo(0.8 * R, 0);
+    c.stroke();
+    c.beginPath();
+    c.arc(-0.16 * R, 0, 0.022 * R, 0, TAU);
+    c.fillStyle = 'hsl(0 0% 82%)';
+    c.fill();
+    c.restore();
+
+    // Cannon pin stack.
+    const pin = c.createRadialGradient(-0.008 * R, -0.008 * R, 0, 0, 0, 0.032 * R);
+    pin.addColorStop(0, 'hsl(0 0% 92%)');
+    pin.addColorStop(0.7, 'hsl(0 0% 55%)');
+    pin.addColorStop(1, 'hsl(0 0% 30%)');
+    c.fillStyle = pin;
+    c.beginPath();
+    c.arc(0, 0, 0.032 * R, 0, TAU);
+    c.fill();
+    c.fillStyle = 'hsl(0 0% 12%)';
+    c.beginPath();
+    c.arc(0, 0, 0.009 * R, 0, TAU);
+    c.fill();
+
+    // Crystal: one taut, low-glare pass — a soft highlight leaning toward
+    // the light and a faint seat ring where glass meets rehaut. No box,
+    // no heavy glare.
+    const hx = Math.cos(lightAngle) * 0.34 * R;
+    const hy = Math.sin(lightAngle) * 0.34 * R;
+    const glass = c.createRadialGradient(hx, hy, 0, hx, hy, 1.05 * R);
+    glass.addColorStop(0, 'hsla(0 0% 100% / 0.055)');
+    glass.addColorStop(0.45, 'hsla(0 0% 100% / 0.018)');
+    glass.addColorStop(1, 'hsla(0 0% 100% / 0)');
+    c.fillStyle = glass;
+    c.beginPath();
+    c.arc(0, 0, 1.0 * R, 0, TAU);
+    c.fill();
+    c.lineWidth = Math.max(1, 0.006 * R);
+    c.strokeStyle = 'hsla(0 0% 94% / 0.09)';
+    c.beginPath();
+    c.arc(0, 0, 0.995 * R, 0, TAU);
+    c.stroke();
+
+    c.restore();
   }
 
   function paint(elapsedMs) {
@@ -555,6 +772,16 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
 
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(layer, 0, 0, layer.width, layer.height, 0, 0, W, H);
+
+    // Hands sweep continuously and the crystal follows the light, so the
+    // furniture is composited fresh over the blit every frame. It only
+    // appears once the plate itself is materialising.
+    if (currentFurniture && reveal > 0.12) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (reveal - 0.12) / 0.25);
+      drawFurniture(ctx);
+      ctx.restore();
+    }
   }
 
   function loop(now) {
@@ -638,6 +865,22 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
     return currentModel.pattern;
   }
 
+  // Toggle the case/hands/crystal on or off (study page's plate/watch
+  // switch). Resizes the plate radius to make room for the bezel and
+  // repaints; the engraving itself is untouched — no re-cut. Under reduced
+  // motion the hands render one static, honest snapshot of Cape Town time.
+  function setFurniture(nextFurniture) {
+    const next = nextFurniture && typeof nextFurniture.getTime === 'function' ? nextFurniture : null;
+    if (destroyed || next === currentFurniture) return;
+    currentFurniture = next;
+    applySize({ width: W, height: H });
+    if (reducedMotion || paused || rafId === null) redrawNow();
+  }
+
+  function hasFurniture() {
+    return !!currentFurniture;
+  }
+
   function destroy() {
     destroyed = true;
     if (rafId !== null) {
@@ -660,7 +903,7 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
     rafId = requestAnimationFrame(loop);
   }
 
-  return { resize, pause, resume, setTheme, setStrength, setPattern, getPattern, destroy };
+  return { resize, pause, resume, setTheme, setStrength, setPattern, getPattern, setFurniture, hasFurniture, destroy };
 }
 
 export { mulberry32, createGuillocheModel, mountGuilloche, tierFor, NARROW_BREAKPOINT, PATTERN_IDS, DEFAULT_PATTERN };

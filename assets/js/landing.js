@@ -22,7 +22,7 @@
 */
 
 import { createGuillocheModel, mountGuilloche, PATTERN_IDS, DEFAULT_PATTERN } from './guilloche.js';
-import { getCapeTownCivilDate, getApparentSolarPhase } from './cape-town-time.js';
+import { getCapeTownCivilDate, getApparentSolarPhase, getCapeTownClock } from './cape-town-time.js';
 import { computeHeroIntensities } from './hero-intensity.js';
 
 // Fixed seed — never randomized per load. The field must be exactly
@@ -34,7 +34,7 @@ const RESIZE_DEBOUNCE_MS = 180;
 function readDriftDurationMs() {
   const raw = getComputedStyle(document.documentElement).getPropertyValue('--drift-duration').trim();
   const seconds = parseFloat(raw);
-  return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 240000;
+  return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 380000;
 }
 
 // ---------------------------------------------------------------------
@@ -67,13 +67,13 @@ const HUE_SPAN = 174;
 const WEEKDAY_MODE = {
   hueOffset: -6, // cooler lean along the same arc: tauter, machined
   saturationOffset: -4,
-  driftDurationMs: 200000, // a little tauter/faster than the neutral default
+  driftDurationMs: 320000, // a little tauter/faster than the neutral default
 };
 
 const WEEKEND_MODE = {
   hueOffset: 6, // warmer lean: same arc, more textile
   saturationOffset: 2,
-  driftDurationMs: 300000, // a little slower/looser than the neutral default
+  driftDurationMs: 460000, // a little slower/looser than the neutral default
 };
 
 /**
@@ -183,6 +183,10 @@ function initField() {
       // guilloche.js fallback while waiting for the next interval tick.
       theme: { h: initialCapeTownTheme.h, s: initialCapeTownTheme.s, l: initialCapeTownTheme.l },
       motion: { reduced: reducedMotion, driftDuration: readDriftDurationMs() },
+      // Watch furniture (hands at live Cape Town time, case, crystal) —
+      // study page only, declared via data-furniture on its .field-stage.
+      // The vestibule's stage carries no attribute: bare plate, always.
+      furniture: stage.dataset.furniture === 'watch' ? makeWatchFurniture() : null,
     });
     controller.resize(viewport);
     activeController = controller;
@@ -207,6 +211,7 @@ function initField() {
     });
 
     initPatternSwitcher(controller);
+    initFurnitureSwitcher(controller);
   } catch (err) {
     // Any failure (unsupported canvas, thrown geometry error, etc.) leaves
     // the Slice A static achromatic placeholder fully intact — never a
@@ -268,6 +273,52 @@ function initPatternSwitcher(controller) {
   host.removeAttribute('hidden');
 }
 
+// The furniture bundle handed to guilloche.js: live Cape Town wall-clock
+// time for the hands (never the visitor's timezone — the watch shows the
+// studio's time), plus the rendition spec extracted from the reference
+// dial (see skills/watch-spec-extraction and assets/watch-specs/).
+function makeWatchFurniture() {
+  return {
+    getTime: () => getCapeTownClock(Date.now()),
+    spec: { hands: 'dauphine', case: 'polished-round', crystal: 'domed-low-glare' },
+  };
+}
+
+// Bare plate / cased watch toggle — same JS-injected, no-dead-controls
+// discipline as the pattern switcher above.
+function initFurnitureSwitcher(controller) {
+  const host = document.querySelector('[data-furniture-switcher]');
+  if (!host) return;
+
+  const OPTIONS = [
+    { id: 'plate', label: 'Bare plate' },
+    { id: 'watch', label: 'Cased watch' },
+  ];
+  const buttons = new Map();
+
+  function select(id) {
+    controller.setFurniture(id === 'watch' ? makeWatchFurniture() : null);
+    const active = controller.hasFurniture() ? 'watch' : 'plate';
+    for (const [optionId, button] of buttons) {
+      button.setAttribute('aria-pressed', optionId === active ? 'true' : 'false');
+    }
+  }
+
+  const current = controller.hasFurniture() ? 'watch' : 'plate';
+  for (const option of OPTIONS) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pattern-switch';
+    button.textContent = option.label;
+    button.setAttribute('aria-pressed', option.id === current ? 'true' : 'false');
+    button.addEventListener('click', () => select(option.id));
+    buttons.set(option.id, button);
+    host.appendChild(button);
+  }
+
+  host.removeAttribute('hidden');
+}
+
 // ---------------------------------------------------------------------
 // Pointer/keyboard-driven hero intensity
 //
@@ -289,7 +340,9 @@ function initPatternSwitcher(controller) {
 // intensity states (pointer moving, or a keyboard-focus snap landing).
 // Under reduced motion this is bypassed entirely -- rendered jumps straight
 // to the target value every sample, i.e. an instant snap, never a tween.
-const INTENSITY_LERP = 0.18;
+// Halved from its first tuning: the cross-fade should feel like light
+// moving across a room, not a UI transition.
+const INTENSITY_LERP = 0.09;
 const INTENSITY_EPSILON = 0.002;
 
 function lerp(from, to, t) {

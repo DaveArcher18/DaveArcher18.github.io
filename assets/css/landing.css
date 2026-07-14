@@ -38,7 +38,7 @@
   --event-l: 48%;
 
   /* motion */
-  --drift-duration: 240s;
+  --drift-duration: 380s;
   --ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   /* hero wing texture intensities -- calm idle baseline for now (matches
@@ -552,6 +552,26 @@
    the no-JS page — keep the attribute authoritative. */
 .study-switcher[hidden] {
   display: none;
+}
+
+/* Second switcher row (bare plate / cased watch): quieter than the
+   pattern row it sits under. */
+.study-switcher--furniture {
+  padding-top: 0.15rem;
+}
+
+.study-switcher--furniture .pattern-switch {
+  font-size: 0.66rem;
+  color: var(--ink-faint);
+}
+
+.study-switcher--furniture .pattern-switch:hover {
+  color: var(--ink-muted);
+}
+
+.study-switcher--furniture .pattern-switch[aria-pressed='true'] {
+  color: var(--ink-soft);
+  border-bottom-color: var(--ink-muted);
 }
 
 .pattern-switch {

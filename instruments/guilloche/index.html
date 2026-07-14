@@ -23,7 +23,7 @@
     </header>
 
     <main>
-        <section class="field-stage field-stage--full" aria-label="Generative guilloché field, full scale">
+        <section class="field-stage field-stage--full" data-furniture="watch" aria-label="Generative guilloché watch dial, full scale">
             <div class="field-placeholder" aria-hidden="true">
                 <!--
                     Same static achromatic engraved placeholder as the
@@ -65,11 +65,12 @@
         </section>
 
         <!--
-            Filled by landing.js with one real button per pattern once a
-            live canvas controller exists. Stays empty (and hidden) with
-            scripts disabled, so the no-JS page never shows dead controls.
+            Filled by landing.js with real buttons once a live canvas
+            controller exists. Both stay empty (and hidden) with scripts
+            disabled, so the no-JS page never shows dead controls.
         -->
         <nav class="study-switcher" data-pattern-switcher hidden aria-label="Engraving pattern"></nav>
+        <nav class="study-switcher study-switcher--furniture" data-furniture-switcher hidden aria-label="Plate or cased watch"></nav>
 
         <section class="intro study">
             <div class="vestibule-wrap">
@@ -102,7 +103,8 @@
 
                 <div class="study-section">
                     <h2>How this engine works</h2>
-                    <p>The field above is not a video or a texture. A seeded generator lays out every groove as geometry — the same seed always cuts the same plate — and each stroke is drawn twice, once dark away from the light and once bright toward it, so the pattern reads as incised rather than printed. Facets of the plate shade against a light that creeps around the dial over minutes. On load, the rings are cut in from the centre outward, one pass at a time, the way an engine would; switch patterns and it re-cuts. The plate's colour is not decoration either: it follows apparent solar time in Cape Town — blue in the small hours, gold at solar noon — so the instrument you see depends on when you visit.</p>
+                    <p>The dial above is not a video or a texture. A seeded generator lays out every groove as geometry — the same seed always cuts the same plate — and each stroke is drawn twice, once dark away from the light and once bright toward it, so the pattern reads as incised rather than printed. Facets of the plate shade against a light that creeps around the dial over minutes. On load, the rings are cut in from the centre outward, one pass at a time, the way an engine would; switch patterns and it re-cuts. The plate's colour is not decoration either: it follows apparent solar time in Cape Town — blue in the small hours, gold at solar noon — so the instrument you see depends on when you visit.</p>
+                    <p>The hands are real too: they read Cape Town's clock, not yours. Hands, case, and crystal are drawn from a small written spec — the shapes were read off reference photographs by a vision model, so any watch the studio admires can, in principle, lend its furniture to the engine.</p>
                     <p class="study-source"><a href="https://github.com/DaveArcher18/DaveArcher18.github.io" target="_blank" rel="noopener noreferrer">Read the engine's source &#8599;</a></p>
                 </div>
 
