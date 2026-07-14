@@ -425,8 +425,10 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {}, fur
     layer.width = canvas.width;
     layer.height = canvas.height;
     layerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // A cased plate cedes room to its bezel ring (outer edge ~1.13·R).
-    R = Math.min(W, H) * (currentFurniture ? 0.41 : 0.46);
+    // A cased plate cedes room to its bezel ring (outer edge ~1.13·R) AND
+    // sits back from the stage edges — a watch is an object you look at,
+    // not a surface that fills the room.
+    R = Math.min(W, H) * (currentFurniture ? 0.36 : 0.46);
     layerKey = '';
   }
 

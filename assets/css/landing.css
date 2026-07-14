@@ -306,15 +306,16 @@
   }
 }
 
-/* Instrument shell (instruments/guilloche/) — the same field at a larger,
-   dedicated scale since the whole page exists to show it. */
+/* Instrument shell (instruments/guilloche/) — the watch as an object at
+   arm's length: generous but not wall-filling, with the switchers visible
+   at the fold so the page reads "watch, then controls, then study". */
 .field-stage--full {
-  height: 70svh;
+  height: 62svh;
 }
 
 @media (min-width: 641px) {
   .field-stage--full {
-    height: 96svh;
+    height: 80svh;
   }
 }
 
