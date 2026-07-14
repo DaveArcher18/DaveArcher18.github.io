@@ -64,25 +64,40 @@ function jitter(rand, range) {
 // viewports get a lighter disc (fewer rings/sectors, fewer samples).
 const NARROW_BREAKPOINT = 640;
 
+// Per-pattern quality tiers. Every pattern defines its own densities: the
+// engine's cost scales with strokes × samples, so narrow viewports always
+// get a lighter cut of the same plate.
 const QUALITY_TIERS = {
-  desktop: { sectorCount: 18, ringCount: 33, samplesPerSector: 70 },
-  narrow: { sectorCount: 14, ringCount: 22, samplesPerSector: 50 },
+  'fan-scale': {
+    desktop: { sectorCount: 18, ringCount: 33, samplesPerSector: 70 },
+    narrow: { sectorCount: 14, ringCount: 22, samplesPerSector: 50 },
+  },
+  barleycorn: {
+    desktop: { sectorCount: 26, ringCount: 36, samplesPerSector: 44 },
+    narrow: { sectorCount: 18, ringCount: 24, samplesPerSector: 32 },
+  },
+  flamme: {
+    desktop: { waveCount: 44, ringCount: 34, samplesPerRev: 1500 },
+    narrow: { waveCount: 32, ringCount: 22, samplesPerRev: 900 },
+  },
+  'clous-de-paris': {
+    desktop: { linesPerFamily: 29, samplesPerLine: 2 },
+    narrow: { linesPerFamily: 19, samplesPerLine: 2 },
+  },
 };
+
+const PATTERN_IDS = Object.keys(QUALITY_TIERS);
+const DEFAULT_PATTERN = 'fan-scale';
 
 function tierFor(viewportWidth) {
   return viewportWidth <= NARROW_BREAKPOINT ? 'narrow' : 'desktop';
 }
 
 // ---------------------------------------------------------------------
-// pattern geometry — fan-scale ("écailles") rose-engine family.
-//
-// Ring k is a circle of base radius r_k whose radius bulges outward by
-// b_k·sin(π·u) within each sector (u = fractional position across the
-// sector), so cusps line up radially across rings — that alignment is what
-// creates the crisp wedge seams in the reference dial. b_k is a fraction of
-// the local ring gap so successive scallop rows nest like shingles without
-// crossing. The pattern is pluggable by construction: everything specific
-// to THIS pattern lives in buildRing()/createGuillocheModel() parameters.
+// pattern geometry — engine-turned families, each a pure builder from a
+// seeded PRNG to a list of unit-space strokes. All four are real guilloché
+// vocabulary: fan-scale/barleycorn/flamme come off a rose engine (circular
+// work), clous de Paris off a straight-line engine (crossed grooves).
 // ---------------------------------------------------------------------
 
 const RADIUS_INNER = 0.055;
@@ -90,22 +105,16 @@ const RADIUS_OUTER = 0.97;
 const RADIUS_POWER = 0.92; // <1 packs rings slightly tighter toward centre
 const BULGE_FRACTION = 0.72; // scallop apex reach, as a fraction of ring gap
 
-function buildRing(rand, { baseRadius, gap, sectorCount, samplesPerSector }) {
-  // Jitter stays tiny: engine turning is machine-precise, and this audience
-  // can tell. Just enough micro-variation that rings don't read stamped.
-  const bulge = gap * BULGE_FRACTION * (1 + jitter(rand, 0.015));
-  const radius = baseRadius + jitter(rand, gap * 0.04);
-
-  const sampleCount = sectorCount * samplesPerSector;
+// Shared helper: trace one closed ring whose radius is modulated by
+// `profile(theta, sampleIndex)`, accumulating true path length.
+function traceRing({ sampleCount, radiusAt }) {
   const points = new Float32Array((sampleCount + 1) * 2);
   let pathLength = 0;
   let prevX = 0;
   let prevY = 0;
-
   for (let s = 0; s <= sampleCount; s++) {
     const theta = (s / sampleCount) * Math.PI * 2;
-    const u = (s % samplesPerSector) / samplesPerSector;
-    const rho = radius + bulge * Math.sin(Math.PI * u);
+    const rho = radiusAt(theta, s);
     const x = rho * Math.cos(theta);
     const y = rho * Math.sin(theta);
     points[s * 2] = x;
@@ -114,36 +123,158 @@ function buildRing(rand, { baseRadius, gap, sectorCount, samplesPerSector }) {
     prevX = x;
     prevY = y;
   }
-
-  return { points, radius, bulge, pathLength };
+  return { points, pathLength };
 }
 
-/**
- * Pure geometry + seed model. No canvas, no DOM, no Date/performance calls —
- * deterministic given {seed, viewport, quality}. Safe to call from plain
- * Node for unit testing.
- *
- * Returns { seed, tier, sectorCount, ringCount, rings }, where each ring is
- * { points: Float32Array, radius, bulge, pathLength } in unit space
- * (radii 0..1); the renderer scales by the live pixel radius at draw time
- * so ordinary resizes never regenerate this data.
- */
-function createGuillocheModel({ seed = 133769, viewport = { width: 1280, height: 800 }, quality } = {}) {
-  const tier = quality && QUALITY_TIERS[quality] ? quality : tierFor(viewport.width);
-  const { sectorCount, ringCount, samplesPerSector } = QUALITY_TIERS[tier];
-  const rand = mulberry32(seed);
-
-  const rings = [];
+// Evenly-spaced ring radii shared by the three circular patterns.
+function ringRadii(ringCount) {
+  const radii = [];
   for (let k = 0; k < ringCount; k++) {
     const t0 = ringCount <= 1 ? 0 : k / (ringCount - 1);
     const t1 = ringCount <= 1 ? 1 : Math.min(1, (k + 1) / (ringCount - 1));
-    const baseRadius = RADIUS_INNER + (RADIUS_OUTER - RADIUS_INNER) * Math.pow(t0, RADIUS_POWER);
-    const nextRadius = RADIUS_INNER + (RADIUS_OUTER - RADIUS_INNER) * Math.pow(t1, RADIUS_POWER);
-    const gap = Math.max(0.004, nextRadius - baseRadius);
-    rings.push(buildRing(rand, { baseRadius, gap, sectorCount, samplesPerSector }));
+    const base = RADIUS_INNER + (RADIUS_OUTER - RADIUS_INNER) * Math.pow(t0, RADIUS_POWER);
+    const next = RADIUS_INNER + (RADIUS_OUTER - RADIUS_INNER) * Math.pow(t1, RADIUS_POWER);
+    radii.push({ base, gap: Math.max(0.004, next - base) });
   }
+  return radii;
+}
 
-  return { seed, tier, sectorCount, ringCount, rings };
+// Fan scale ("écailles") — nested scallop rows whose cusps align radially
+// into crisp wedge seams (after the engraved-dial reference this engine
+// was built from). Jitter stays tiny throughout all builders: engine
+// turning is machine-precise, and this audience can tell.
+function buildFanScale(rand, params) {
+  const { sectorCount, ringCount, samplesPerSector } = params;
+  return ringRadii(ringCount).map(({ base, gap }) => {
+    const bulge = gap * BULGE_FRACTION * (1 + jitter(rand, 0.015));
+    const radius = base + jitter(rand, gap * 0.04);
+    const sampleCount = sectorCount * samplesPerSector;
+    return traceRing({
+      sampleCount,
+      radiusAt: (theta, s) => {
+        const u = (s % samplesPerSector) / samplesPerSector;
+        return radius + bulge * Math.sin(Math.PI * u);
+      },
+    });
+  });
+}
+
+// Grain d'orge (barleycorn) — rows of sharper crescent grains, each row
+// advanced half a sector so the grains interlock like kernels (after the
+// red chiming-watch platine in the dial studies).
+function buildBarleycorn(rand, params) {
+  const { sectorCount, ringCount, samplesPerSector } = params;
+  return ringRadii(ringCount).map(({ base, gap }, k) => {
+    const bulge = gap * 0.8 * (1 + jitter(rand, 0.015));
+    const radius = base + jitter(rand, gap * 0.03);
+    const rowShift = (k % 2) * 0.5; // the half-step that makes it barleycorn
+    const sampleCount = sectorCount * samplesPerSector;
+    return traceRing({
+      sampleCount,
+      radiusAt: (theta, s) => {
+        const u = (s / samplesPerSector + rowShift) % 1;
+        // ^1.5 sharpens the crescent into a grain rather than a soft wave.
+        return radius + bulge * Math.pow(Math.sin(Math.PI * u), 1.5);
+      },
+    });
+  });
+}
+
+// Flamme — one wave traced over turning rings, every pass in phase with
+// the last, so the crests stack into columns that appear to radiate (after
+// the gold radiating-wave dial in the studies). Nothing radiates: it is
+// interference between circles.
+function buildFlamme(rand, params) {
+  const { waveCount, ringCount, samplesPerRev } = params;
+  const phase0 = jitter(rand, Math.PI); // whole-plate rotation, still deterministic
+  return ringRadii(ringCount).map(({ base, gap }, k) => {
+    const t = ringCount <= 1 ? 0 : k / (ringCount - 1);
+    const amplitude = gap * (0.35 + 0.55 * t) * (1 + jitter(rand, 0.02));
+    const radius = base + jitter(rand, gap * 0.03);
+    const phase = phase0 + jitter(rand, 0.015);
+    return traceRing({
+      sampleCount: samplesPerRev,
+      radiusAt: (theta) => radius + amplitude * Math.sin(waveCount * theta + phase),
+    });
+  });
+}
+
+// Clous de Paris (hobnail) — two crossed families of straight parallel
+// grooves off the straight-line engine; the uncut squares between them
+// read as tiny pyramids once the shadow/highlight pairing lands. Strokes
+// are ordered by distance from centre so the engrave-in reveal still grows
+// outward from the middle.
+function buildClousDeParis(rand, params) {
+  const { linesPerFamily } = params;
+  const strokes = [];
+  const familyAngles = [Math.PI / 4, -Math.PI / 4];
+  for (const angle of familyAngles) {
+    const ux = Math.cos(angle);
+    const uy = Math.sin(angle);
+    const nx = -uy;
+    const ny = ux;
+    for (let i = 0; i < linesPerFamily; i++) {
+      const t = linesPerFamily <= 1 ? 0.5 : i / (linesPerFamily - 1);
+      const d = (t * 2 - 1) * RADIUS_OUTER * 0.985 + jitter(rand, 0.0015);
+      const half = Math.sqrt(Math.max(0, RADIUS_OUTER * RADIUS_OUTER - d * d));
+      if (half < 0.02) continue;
+      const points = new Float32Array(4);
+      points[0] = nx * d - ux * half;
+      points[1] = ny * d - uy * half;
+      points[2] = nx * d + ux * half;
+      points[3] = ny * d + uy * half;
+      strokes.push({ points, pathLength: half * 2, centreDistance: Math.abs(d) });
+    }
+  }
+  strokes.sort((a, b) => a.centreDistance - b.centreDistance);
+  return strokes;
+}
+
+const PATTERN_BUILDERS = {
+  'fan-scale': buildFanScale,
+  barleycorn: buildBarleycorn,
+  flamme: buildFlamme,
+  'clous-de-paris': buildClousDeParis,
+};
+
+// Patterns whose scallop cusps align into radial columns get the faint
+// machined seam hairlines; the others have no cusp columns to trace.
+const PATTERNS_WITH_SEAMS = new Set(['fan-scale']);
+
+/**
+ * Pure geometry + seed model. No canvas, no DOM, no Date/performance calls —
+ * deterministic given {seed, viewport, quality, pattern}. Safe to call from
+ * plain Node for unit testing.
+ *
+ * Returns { seed, tier, pattern, sectorCount, strokes }, where each stroke
+ * is { points: Float32Array, pathLength } in unit space (radii 0..1); the
+ * renderer scales by the live pixel radius at draw time so ordinary resizes
+ * never regenerate this data. Strokes are ordered centre-out — the
+ * engrave-in reveal relies on that ordering.
+ */
+function createGuillocheModel({
+  seed = 133769,
+  viewport = { width: 1280, height: 800 },
+  quality,
+  pattern = DEFAULT_PATTERN,
+} = {}) {
+  const patternId = PATTERN_BUILDERS[pattern] ? pattern : DEFAULT_PATTERN;
+  const tiers = QUALITY_TIERS[patternId];
+  const tier = quality && tiers[quality] ? quality : tierFor(viewport.width);
+  const params = tiers[tier];
+  const rand = mulberry32(seed);
+
+  const strokes = PATTERN_BUILDERS[patternId](rand, params);
+
+  return {
+    seed,
+    tier,
+    pattern: patternId,
+    // Wedge light-play facets; patterns without a sector concept still get
+    // a stable facet count for the lighting pass.
+    sectorCount: params.sectorCount || 18,
+    strokes,
+  };
 }
 
 // ---------------------------------------------------------------------
@@ -177,10 +308,10 @@ function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
 }
 
-function buildRingPaths(model) {
-  return model.rings.map((ring) => {
+function buildStrokePaths(model) {
+  return model.strokes.map((stroke) => {
     const path = new Path2D();
-    const { points } = ring;
+    const { points } = stroke;
     const sampleCount = points.length / 2 - 1;
     for (let s = 0; s <= sampleCount; s++) {
       const x = points[s * 2];
@@ -188,12 +319,15 @@ function buildRingPaths(model) {
       if (s === 0) path.moveTo(x, y);
       else path.lineTo(x, y);
     }
-    return { path, pathLength: ring.pathLength, radius: ring.radius };
+    return { path, pathLength: stroke.pathLength };
   });
 }
 
 // One Path2D of faint radial seam segments along the aligned scallop cusps.
+// Only meaningful for patterns whose cusps actually align into columns
+// (PATTERNS_WITH_SEAMS); returns null for the rest.
 function buildSeamPath(model) {
+  if (!PATTERNS_WITH_SEAMS.has(model.pattern)) return null;
   const path = new Path2D();
   for (let j = 0; j < model.sectorCount; j++) {
     const angle = (j / model.sectorCount) * Math.PI * 2;
@@ -238,10 +372,14 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
   const lightRateBase = (Math.PI * 2) / driftDurationMs;
 
   let currentModel = model;
-  let ringPaths = buildRingPaths(currentModel);
+  let strokePaths = buildStrokePaths(currentModel);
   let seamPath = buildSeamPath(currentModel);
   let wedgePaths = buildWedgePaths(currentModel);
   let currentTheme = { ...DEFAULT_THEME, ...theme };
+
+  // The engrave-in reveal is measured from this elapsed-time epoch so that
+  // setPattern() can re-run the cut for the newly mounted plate.
+  let revealEpochMs = 0;
 
   // discStrength from hero-intensity.js — floor 0.10, idle 0.82, max 1.
   // The instrument shell never calls setStrength, so it stays at full.
@@ -290,7 +428,7 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
 
   function revealProgress(elapsedMs) {
     if (reducedMotion) return 1;
-    return easeOutCubic(Math.max(0, Math.min(1, elapsedMs / REVEAL_MS)));
+    return easeOutCubic(Math.max(0, Math.min(1, (elapsedMs - revealEpochMs) / REVEAL_MS)));
   }
 
   // Paints the full carved disc into the offscreen layer.
@@ -336,14 +474,17 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
       g.fill(w.path);
     }
 
-    // 3. Radial seams along the cusp columns — faint machined hairlines.
-    g.lineWidth = 0.6 / R;
-    g.strokeStyle = `hsla(${h} ${s * 0.5}% ${Math.max(4, l - 24)}% / ${0.35 * lineAlpha * fillIn})`;
-    g.stroke(seamPath);
+    // 3. Radial seams along the cusp columns — faint machined hairlines
+    //    (only for patterns whose cusps align into columns).
+    if (seamPath) {
+      g.lineWidth = 0.6 / R;
+      g.strokeStyle = `hsla(${h} ${s * 0.5}% ${Math.max(4, l - 24)}% / ${0.35 * lineAlpha * fillIn})`;
+      g.stroke(seamPath);
+    }
 
-    // 4. The grooves: each ring stroked twice — shadow away from the light,
+    // 4. The grooves: each stroke drawn twice — shadow away from the light,
     //    highlight toward it — so the cuts read as incised, not printed.
-    const K = ringPaths.length;
+    const K = strokePaths.length;
     const off = 0.8 / R;
     const shadowX = -Math.cos(lightAngle) * off;
     const shadowY = -Math.sin(lightAngle) * off;
@@ -353,27 +494,27 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
     const highlightStyle = `hsla(${h} ${Math.min(100, s * 0.75)}% ${Math.min(97, l + 30)}% / ${0.62 * lineAlpha})`;
 
     for (let k = 0; k < K; k++) {
-      const ring = ringPaths[k];
+      const stroke = strokePaths[k];
       let sweep = 1;
       if (reveal < 1) {
         const start = (0.75 * k) / Math.max(1, K - 1);
         sweep = Math.max(0, Math.min(1, (reveal - start) / RING_SWEEP_WINDOW));
         if (sweep <= 0) continue;
-        if (sweep < 1) g.setLineDash([sweep * ring.pathLength, ring.pathLength]);
+        if (sweep < 1) g.setLineDash([sweep * stroke.pathLength, stroke.pathLength]);
       }
 
       g.save();
       g.translate(shadowX, shadowY);
       g.lineWidth = 0.9 / R;
       g.strokeStyle = shadowStyle;
-      g.stroke(ring.path);
+      g.stroke(stroke.path);
       g.restore();
 
       g.save();
       g.translate(lightX, lightY);
       g.lineWidth = 0.65 / R;
       g.strokeStyle = highlightStyle;
-      g.stroke(ring.path);
+      g.stroke(stroke.path);
       g.restore();
 
       if (sweep < 1) g.setLineDash([]);
@@ -431,8 +572,13 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
     if (destroyed) return;
     const nextTier = tierFor(viewport.width);
     if (nextTier !== currentModel.tier) {
-      currentModel = createGuillocheModel({ seed: currentModel.seed, viewport, quality: nextTier });
-      ringPaths = buildRingPaths(currentModel);
+      currentModel = createGuillocheModel({
+        seed: currentModel.seed,
+        viewport,
+        quality: nextTier,
+        pattern: currentModel.pattern,
+      });
+      strokePaths = buildStrokePaths(currentModel);
       seamPath = buildSeamPath(currentModel);
       wedgePaths = buildWedgePaths(currentModel);
     }
@@ -469,6 +615,29 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
     if (reducedMotion || paused || rafId === null) redrawNow();
   }
 
+  // Re-cuts the plate as a different pattern: rebuild the geometry at the
+  // current size/tier and re-run the engrave-in reveal from now (skipped,
+  // as always, under reduced motion — the finished plate appears at once).
+  function setPattern(nextPattern) {
+    if (destroyed || !PATTERN_BUILDERS[nextPattern] || nextPattern === currentModel.pattern) return;
+    currentModel = createGuillocheModel({
+      seed: currentModel.seed,
+      viewport: { width: W, height: H },
+      quality: currentModel.tier,
+      pattern: nextPattern,
+    });
+    strokePaths = buildStrokePaths(currentModel);
+    seamPath = buildSeamPath(currentModel);
+    wedgePaths = buildWedgePaths(currentModel);
+    revealEpochMs = currentElapsed();
+    layerKey = '';
+    if (reducedMotion || paused || rafId === null) redrawNow();
+  }
+
+  function getPattern() {
+    return currentModel.pattern;
+  }
+
   function destroy() {
     destroyed = true;
     if (rafId !== null) {
@@ -491,7 +660,7 @@ function mountGuilloche(canvas, { model, theme = DEFAULT_THEME, motion = {} } = 
     rafId = requestAnimationFrame(loop);
   }
 
-  return { resize, pause, resume, setTheme, setStrength, destroy };
+  return { resize, pause, resume, setTheme, setStrength, setPattern, getPattern, destroy };
 }
 
-export { mulberry32, createGuillocheModel, mountGuilloche, tierFor, NARROW_BREAKPOINT };
+export { mulberry32, createGuillocheModel, mountGuilloche, tierFor, NARROW_BREAKPOINT, PATTERN_IDS, DEFAULT_PATTERN };
