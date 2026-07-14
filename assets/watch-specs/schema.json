@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "watch-spec.schema.json",
+  "title": "Watch furniture spec",
+  "description": "A rendition spec for the guilloché engine's watch furniture, extracted from a reference photograph of a real watch by a vision model (see skills/watch-spec-extraction). Everything the engine needs to dress a generative dial plate as a watch: hands, case, crystal, and the dial's own base treatment. All colour fields describe the REFERENCE; the engine keeps furniture achromatic (colour belongs to the dial alone) and treats reference hues as documentation unless a variant explicitly opts in.",
+  "type": "object",
+  "required": ["name", "source", "dial", "hands", "case", "crystal"],
+  "properties": {
+    "name": { "type": "string", "description": "Short slug for this spec, e.g. 'radiating-flamme-dress'." },
+    "source": {
+      "type": "object",
+      "description": "Where the spec came from — honest provenance, never marketing.",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["photograph", "hand-authored"] },
+        "notes": { "type": "string", "description": "What the extractor could and could not see (angle, glare, crop)." }
+      }
+    },
+    "dial": {
+      "type": "object",
+      "required": ["pattern"],
+      "properties": {
+        "pattern": {
+          "enum": ["fan-scale", "barleycorn", "flamme", "clous-de-paris"],
+          "description": "Closest engine pattern to the reference engraving."
+        },
+        "patternNotes": { "type": "string", "description": "How the reference differs from the engine's pattern (wave count, sector count, zone breaks)." },
+        "baseColor": { "type": "string", "description": "Reference dial material colour as hsl(h s% l%). Documentation only — the live dial's colour comes from Cape Town solar time." },
+        "finish": { "enum": ["lacquered", "matte", "sunray-brushed", "frosted", "unknown"] }
+      }
+    },
+    "hands": {
+      "type": "object",
+      "required": ["style"],
+      "properties": {
+        "style": {
+          "enum": ["dauphine", "baton", "leaf", "breguet", "syringe", "alpha"],
+          "description": "Hand family. The engine currently renders dauphine; other styles are captured for future renditions."
+        },
+        "finish": { "enum": ["polished", "brushed", "heat-blued", "painted"] },
+        "hourLengthRatio": { "type": "number", "description": "Hour hand length as a fraction of dial radius, e.g. 0.5." },
+        "minuteLengthRatio": { "type": "number" },
+        "seconds": {
+          "type": "object",
+          "properties": {
+            "present": { "type": "boolean" },
+            "style": { "enum": ["baton", "counterweight-baton", "none"] },
+            "lengthRatio": { "type": "number" }
+          }
+        },
+        "lume": { "type": "boolean" }
+      }
+    },
+    "case": {
+      "type": "object",
+      "required": ["style"],
+      "properties": {
+        "style": { "enum": ["polished-round", "brushed-round", "mixed-finish-round"] },
+        "bezelWidthRatio": { "type": "number", "description": "Bezel ring width as a fraction of dial radius, e.g. 0.16." },
+        "rehaut": { "enum": ["dark-seat", "graduated", "none"] }
+      }
+    },
+    "crystal": {
+      "type": "object",
+      "required": ["style"],
+      "properties": {
+        "style": {
+          "enum": ["flat-low-glare", "domed-low-glare", "boxed"],
+          "description": "Boxed crystals exist in the schema for honest description of references, but the engine will not render one (a standing taste rule)."
+        },
+        "reflectionStrength": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much glare the rendition may show. Keep low: taut modern crystal, never glassy theatre." }
+      }
+    }
+  }
+}

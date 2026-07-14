@@ -1,0 +1,34 @@
+{
+  "name": "study-default",
+  "source": {
+    "kind": "photograph",
+    "notes": "Extracted from a straight-on catalogue photograph of a gold radiating-wave dress watch in the studio's reference set (dial fully visible; crystal reflections minimal; case flank partly out of frame). Hand geometry read at the 10:09 catalogue position."
+  },
+  "dial": {
+    "pattern": "flamme",
+    "patternNotes": "Reference shows ~44 wave crests per revolution with amplitude growing toward the rim and a plain polished centre medallion roughly 0.1R across; the engine's flamme matches crest count and amplitude growth but engraves closer to the centre.",
+    "baseColor": "hsl(46 62% 52%)",
+    "finish": "lacquered"
+  },
+  "hands": {
+    "style": "dauphine",
+    "finish": "polished",
+    "hourLengthRatio": 0.5,
+    "minuteLengthRatio": 0.74,
+    "seconds": {
+      "present": true,
+      "style": "counterweight-baton",
+      "lengthRatio": 0.8
+    },
+    "lume": false
+  },
+  "case": {
+    "style": "polished-round",
+    "bezelWidthRatio": 0.16,
+    "rehaut": "dark-seat"
+  },
+  "crystal": {
+    "style": "domed-low-glare",
+    "reflectionStrength": 0.15
+  }
+}
