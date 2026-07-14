@@ -12,7 +12,29 @@ import {
   CAPE_TOWN_LONGITUDE_DEG,
   getCapeTownCivilDate,
   getApparentSolarPhase,
+  getCapeTownClock,
 } from '../assets/js/cape-town-time.js';
+
+// ---------------------------------------------------------------------
+// getCapeTownClock
+// ---------------------------------------------------------------------
+
+test('wall clock: 21:59:59.999 UTC reads as 23:59:59.999 SAST, and 22:00 UTC as 00:00 the next day', () => {
+  const before = getCapeTownClock(Date.UTC(2026, 6, 10, 21, 59, 59, 999));
+  assert.equal(before.hours, 23);
+  assert.equal(before.minutes, 59);
+  assert.ok(Math.abs(before.seconds - 59.999) < 1e-9);
+
+  const after = getCapeTownClock(Date.UTC(2026, 6, 10, 22, 0, 0, 0));
+  assert.deepEqual(after, { hours: 0, minutes: 0, seconds: 0 });
+});
+
+test('wall clock: seconds carry their millisecond fraction so a hand can sweep', () => {
+  const clock = getCapeTownClock(Date.UTC(2026, 6, 10, 12, 30, 41, 352));
+  assert.equal(clock.hours, 14); // 12:30 UTC = 14:30 SAST
+  assert.equal(clock.minutes, 30);
+  assert.ok(Math.abs(clock.seconds - 41.352) < 1e-9);
+});
 
 // ---------------------------------------------------------------------
 // getCapeTownCivilDate

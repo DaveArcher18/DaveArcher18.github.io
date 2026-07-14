@@ -109,4 +109,24 @@ function getApparentSolarPhase(nowUtcMs) {
   return phase;
 }
 
-export { CAPE_TOWN_UTC_OFFSET_HOURS, CAPE_TOWN_LONGITUDE_DEG, getCapeTownCivilDate, getApparentSolarPhase };
+/**
+ * Cape Town civil wall-clock time (SAST, fixed UTC+2) as continuous hand
+ * angles' raw material: hours (0-23), minutes, and seconds carrying their
+ * fractional part so a watch's seconds hand can sweep smoothly rather than
+ * tick. Same discipline as everything else here: explicit timestamp in,
+ * plain numbers out, no visitor-timezone leakage.
+ *
+ * @param {number} nowUtcMs - milliseconds since Unix epoch, UTC.
+ * @returns {{hours: number, minutes: number, seconds: number}}
+ *   seconds includes the millisecond fraction (e.g. 41.352).
+ */
+function getCapeTownClock(nowUtcMs) {
+  const shifted = new Date(nowUtcMs + CAPE_TOWN_UTC_OFFSET_HOURS * MS_PER_HOUR);
+  return {
+    hours: shifted.getUTCHours(),
+    minutes: shifted.getUTCMinutes(),
+    seconds: shifted.getUTCSeconds() + shifted.getUTCMilliseconds() / 1000,
+  };
+}
+
+export { CAPE_TOWN_UTC_OFFSET_HOURS, CAPE_TOWN_LONGITUDE_DEG, getCapeTownCivilDate, getApparentSolarPhase, getCapeTownClock };
