@@ -21,7 +21,7 @@
       calendars — they only ever see three plain HSL numbers.
 */
 
-import { createGuillocheModel, mountGuilloche } from './guilloche.js';
+import { createGuillocheModel, mountGuilloche, PATTERN_IDS, DEFAULT_PATTERN } from './guilloche.js';
 import { getCapeTownCivilDate, getApparentSolarPhase } from './cape-town-time.js';
 import { computeHeroIntensities } from './hero-intensity.js';
 
@@ -175,7 +175,7 @@ function initField() {
     // never receives a click/keyboard handler.
     discRegion.appendChild(canvas);
 
-    const model = createGuillocheModel({ seed: FIELD_SEED, viewport });
+    const model = createGuillocheModel({ seed: FIELD_SEED, viewport, pattern: DEFAULT_PATTERN });
     controller = mountGuilloche(canvas, {
       model,
       // Seed the canvas ember with the same Cape Town colour already applied
@@ -205,6 +205,8 @@ function initField() {
       if (document.hidden) controller.pause();
       else controller.resume();
     });
+
+    initPatternSwitcher(controller);
   } catch (err) {
     // Any failure (unsupported canvas, thrown geometry error, etc.) leaves
     // the Slice A static achromatic placeholder fully intact — never a
@@ -220,6 +222,50 @@ function initField() {
     if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
     if (placeholder) placeholder.style.display = '';
   }
+}
+
+// ---------------------------------------------------------------------
+// Pattern switcher — study page only
+//
+// The instrument shell carries an empty [data-pattern-switcher] container;
+// this fills it with real <button>s once (and only once) a live controller
+// exists. Injected by JS on purpose: with scripts disabled the container
+// stays empty, so the no-JS page never shows dead controls.
+// ---------------------------------------------------------------------
+
+const PATTERN_LABELS = {
+  'fan-scale': 'Fan scale',
+  barleycorn: "Grain d'orge",
+  flamme: 'Flamme',
+  'clous-de-paris': 'Clous de Paris',
+};
+
+function initPatternSwitcher(controller) {
+  const host = document.querySelector('[data-pattern-switcher]');
+  if (!host) return;
+
+  const buttons = new Map();
+
+  function select(pattern) {
+    controller.setPattern(pattern);
+    const active = controller.getPattern();
+    for (const [id, button] of buttons) {
+      button.setAttribute('aria-pressed', id === active ? 'true' : 'false');
+    }
+  }
+
+  for (const id of PATTERN_IDS) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pattern-switch';
+    button.textContent = PATTERN_LABELS[id] || id;
+    button.setAttribute('aria-pressed', id === controller.getPattern() ? 'true' : 'false');
+    button.addEventListener('click', () => select(id));
+    buttons.set(id, button);
+    host.appendChild(button);
+  }
+
+  host.removeAttribute('hidden');
 }
 
 // ---------------------------------------------------------------------

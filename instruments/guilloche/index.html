@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="The guilloché study — a deterministic generative engraved field by David Bowman, tied to Cape Town solar time. A study in progress.">
+    <meta name="description" content="The guilloché study — a deterministic generative engraving instrument by David Bowman: four engine-turned patterns, carved light, and colour tied to Cape Town solar time.">
     <meta name="author" content="David Bowman">
     <meta property="og:title" content="The guilloché study — David Bowman">
-    <meta property="og:description" content="A deterministic generative engraved field tied to Cape Town solar time. A study in progress.">
+    <meta property="og:description" content="A deterministic generative engraving instrument: four engine-turned patterns, carved light, and colour tied to Cape Town solar time.">
     <meta property="og:type" content="website">
     <title>The guilloché study — David Bowman</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -64,10 +64,48 @@
             </div>
         </section>
 
-        <section class="intro">
+        <!--
+            Filled by landing.js with one real button per pattern once a
+            live canvas controller exists. Stays empty (and hidden) with
+            scripts disabled, so the no-JS page never shows dead controls.
+        -->
+        <nav class="study-switcher" data-pattern-switcher hidden aria-label="Engraving pattern"></nav>
+
+        <section class="intro study">
             <div class="vestibule-wrap">
                 <h1>The guilloché study.</h1>
-                <p class="lede">A study in progress: the same deterministic engraved field from the vestibule, at full scale, tied to Cape Town solar time rather than the viewer's clock.</p>
+                <p class="lede">Guilloché is engine turning: a plate cut with families of fine, repeating grooves, one pass at a time. The pattern is only half the work — the cut walls catch light, and the light does the rest.</p>
+
+                <div class="study-section">
+                    <h2>Two machines</h2>
+                    <p>A <em>rose engine</em> turns the plate against a fixed cutter, so its patterns are circular: scallops, grains, waves. A <em>straight-line engine</em> draws the cutter across the plate instead, giving crossed grooves and rays. Everything on this page comes from those two vocabularies — the instrument above cuts fan scales, grain d'orge, and flamme on a simulated rose engine, and clous de Paris on a simulated straight-line engine.</p>
+                </div>
+
+                <div class="study-section">
+                    <h2>Dial studies</h2>
+                    <p>Three cuts worth studying closely, from dials chosen for the pattern rather than the product.</p>
+                    <div class="study-figures">
+                        <figure class="study-figure">
+                            <img src="/assets/dial-studies/grain-dorge.jpg" alt="Close crop of a red engine-turned dial plate: interlocking crescent-shaped grains in offset rows" loading="lazy" width="135" height="135">
+                            <figcaption><strong>Grain d'orge.</strong> Barleycorn: rows of crescent cuts, each row advanced half a step so the grains interlock like kernels. The engine above borrows its shadow-and-highlight pairing from cuts like these — every groove is one dark wall and one lit one.</figcaption>
+                        </figure>
+                        <figure class="study-figure">
+                            <img src="/assets/dial-studies/flamme.jpg" alt="Close crop of a gold engine-turned dial: tight waves stacked into columns that appear to radiate from the centre" loading="lazy" width="248" height="248">
+                            <figcaption><strong>Flamme.</strong> One wave, traced over turning rings, every pass in phase with the last — the crests stack into columns that seem to radiate. Nothing radiates. It is interference between circles, which is why it moves when you do.</figcaption>
+                        </figure>
+                        <figure class="study-figure">
+                            <img src="/assets/dial-studies/rayonnant.jpg" alt="Close crop of a salmon dial: fine straight rays fanned from the centre, framed by a fluted outer ring" loading="lazy" width="140" height="140">
+                            <figcaption><strong>Rayonnant.</strong> Straight cuts fanned from the centre, framed by a fluted ring. Flat colour until light rakes it; then every ray switches on or off as the plate turns. The proof that the engraving is an instrument for light, not a picture.</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <div class="study-section">
+                    <h2>How this engine works</h2>
+                    <p>The field above is not a video or a texture. A seeded generator lays out every groove as geometry — the same seed always cuts the same plate — and each stroke is drawn twice, once dark away from the light and once bright toward it, so the pattern reads as incised rather than printed. Facets of the plate shade against a light that creeps around the dial over minutes. On load, the rings are cut in from the centre outward, one pass at a time, the way an engine would; switch patterns and it re-cuts. The plate's colour is not decoration either: it follows apparent solar time in Cape Town — blue in the small hours, gold at solar noon — so the instrument you see depends on when you visit.</p>
+                    <p class="study-source"><a href="https://github.com/DaveArcher18/DaveArcher18.github.io" target="_blank" rel="noopener noreferrer">Read the engine's source &#8599;</a></p>
+                </div>
+
                 <p class="wing-page__back">
                     <a href="/">&larr; Back to the vestibule</a>
                 </p>
