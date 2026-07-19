@@ -21,7 +21,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: `python3 -m http.server ${PORT}`,
+    // Homebrew Python 3.14 can bind but stall while serving on macOS. Use the
+    // stable system interpreter so Playwright's health check stays reliable.
+    command: `/usr/bin/python3 -m http.server ${PORT}`,
     url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: true,
     timeout: 30_000,
