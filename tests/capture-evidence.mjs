@@ -58,7 +58,7 @@ function waitForServer(url, timeoutMs = 15_000) {
 async function main() {
   mkdirSync(EVIDENCE_DIR, { recursive: true });
 
-  const server = spawn('python3', ['-m', 'http.server', String(PORT)], {
+  const server = spawn('/usr/bin/python3', ['-m', 'http.server', String(PORT)], {
     cwd: ROOT,
     stdio: 'ignore',
   });
@@ -68,12 +68,14 @@ async function main() {
 
     const browser = await chromium.launch();
     const page = await browser.newPage();
+    // Evidence should show the finished composition, not an arbitrary frame
+    // during the eight-second engrave-in reveal.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
 
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto(BASE_URL + '/');
-      // let the guilloché canvas settle into a frame before capturing
-      await page.waitForTimeout(400);
+      await page.waitForSelector('canvas.field-canvas', { timeout: 5000 });
 
       await page.screenshot({
         path: path.join(EVIDENCE_DIR, `${viewport.name}-normal.png`),
