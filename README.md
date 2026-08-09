@@ -131,4 +131,4 @@ npm run test:e2e                   # full Chromium suite + focused Firefox/WebKi
 npm test                           # unit tests, then the complete browser matrix
 ```
 
-Playwright serves from the checkout containing `playwright.config.mjs`. CI never reuses a process already listening on the test port. For concurrent local checkouts, choose an unused port explicitly, for example `PLAYWRIGHT_PORT=43123 npm run test:e2e`.
+Playwright serves from the checkout containing `playwright.config.mjs` and never reuses a process already listening on the test port. For concurrent local checkouts, choose an unused port explicitly, for example `PLAYWRIGHT_PORT=43123 npm run test:e2e`.

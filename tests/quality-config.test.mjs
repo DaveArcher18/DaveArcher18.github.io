@@ -9,14 +9,22 @@ test('Playwright serves files from this checkout regardless of the caller workin
   assert.equal(config.webServer.cwd, checkoutRoot);
 });
 
-test('CI refuses to reuse a process that happens to answer on the test port', async () => {
+test('Playwright never reuses a process that happens to answer on the test port', async () => {
   const previousCI = process.env.CI;
-  process.env.CI = 'true';
 
   try {
-    const configUrl = new URL(`../playwright.config.mjs?ci=${Date.now()}`, import.meta.url);
-    const { default: config } = await import(configUrl);
-    assert.equal(config.webServer.reuseExistingServer, false);
+    delete process.env.CI;
+    const localUrl = new URL(`../playwright.config.mjs?local=${Date.now()}`, import.meta.url);
+    const { default: localConfig } = await import(localUrl);
+
+    process.env.CI = 'true';
+    const ciUrl = new URL(`../playwright.config.mjs?ci=${Date.now()}`, import.meta.url);
+    const { default: ciConfig } = await import(ciUrl);
+
+    assert.deepEqual(
+      [localConfig.webServer.reuseExistingServer, ciConfig.webServer.reuseExistingServer],
+      [false, false]
+    );
   } finally {
     if (previousCI === undefined) delete process.env.CI;
     else process.env.CI = previousCI;

@@ -28,7 +28,7 @@ export default defineConfig({
     command: `/usr/bin/python3 -m http.server ${PORT} --bind 127.0.0.1`,
     cwd: CHECKOUT_ROOT,
     url: `http://127.0.0.1:${PORT}/`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 30_000,
   },
   projects: [
