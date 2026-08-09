@@ -117,13 +117,18 @@ instruments/guilloche/index.html minimal full-scale guilloché instrument shell
 `package.json`, `package-lock.json`, and `playwright.config.mjs` at the repo root are dev-only (`private: true`, only `devDependencies`) and are never required to serve the production HTML/CSS/JS as-is. They exist solely to run the tests under `tests/`:
 
 - `tests/cape-town-time.test.mjs` — plain Node (`node --test`) unit tests for the pure solar-time/civil-date functions.
-- `tests/*.spec.mjs` — Playwright end-to-end tests covering fold geometry at named viewports, no horizontal overflow on mobile, wing/instrument link semantics, `prefers-reduced-motion` behaviour, no-JS essential content, and console cleanliness across load/resize/scroll.
+- `tests/*.spec.mjs` — the full Chromium end-to-end suite covering fold geometry at named viewports, no horizontal overflow on mobile, wing/instrument link semantics, `prefers-reduced-motion` behaviour, no-JS essential content, and console cleanliness across load/resize/scroll.
+- `tests/cross-browser-smoke.spec.mjs` — a deliberately small landing-page smoke check that also runs in Firefox and WebKit, without repeating the long guilloché study scenarios.
+- `.github/workflows/quality.yml` — the reproducible CI entry point: pinned runner/toolchain setup, `npm ci`, matching Playwright browsers, and the same public `npm test` command used locally.
 
 Run them locally:
 
 ```bash
-npm install
+npm ci
 node --test tests/*.test.mjs      # pure-function unit tests, no browser needed
-npx playwright install chromium   # one-time browser download
-npx playwright test               # end-to-end tests (spins up a local static server itself)
+npx playwright install chromium firefox webkit   # one-time browser download
+npm run test:e2e                   # full Chromium suite + focused Firefox/WebKit smoke
+npm test                           # unit tests, then the complete browser matrix
 ```
+
+Playwright serves from the checkout containing `playwright.config.mjs`. CI never reuses a process already listening on the test port. For concurrent local checkouts, choose an unused port explicitly, for example `PLAYWRIGHT_PORT=43123 npm run test:e2e`.
