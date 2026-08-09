@@ -14,15 +14,30 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/landing.css">
+    <link rel="stylesheet" href="assets/css/frame-prototype.css">
 </head>
-<body class="vestibule" id="top">
-    <header class="quiet-header">
-        <div class="quiet-header__inner">
-            <a class="wordmark" href="/">David Bowman</a>
-        </div>
-    </header>
+<body class="vestibule frame-prototype" id="top" data-prototype="quiet-orientation-frame" data-prototype-variant="A">
+    <!--
+        THROWAWAY PROTOTYPE — three structural homepage variants, selected
+        with ?variant=A|B|C. Question: where should a quiet factual frame sit
+        in relation to a changing front door and artifact-led biography?
 
-    <main>
+        The field remains one DOM node. Prototype JS moves it between slots
+        before landing.js mounts the existing guilloché renderer.
+    -->
+    <main class="frame-prototype__main">
+        <section class="prototype-variant prototype-variant--a" id="frame-variant-a" data-prototype-panel="A">
+            <header class="orientation-bar" aria-label="Site orientation">
+                <a class="orientation-bar__name" href="/">David Bowman</a>
+                <p class="orientation-bar__facts">Cape Town <span aria-hidden="true">·</span> Mathematics <span aria-hidden="true">·</span> AI engineering</p>
+                <nav class="orientation-bar__nav" aria-label="On this prototype">
+                    <a href="#a-journey">Journey</a>
+                    <a href="#a-artifacts">Artifacts</a>
+                    <a href="#a-contact">Contact</a>
+                </nav>
+            </header>
+
+            <div class="variant-a__threshold" data-guilloche-slot>
         <section class="field-stage" aria-label="Mathematics, the guilloché study, and AI Engineering">
             <!--
                 Three full-height sibling regions. Each <a> is both the
@@ -92,11 +107,14 @@
                 <span class="field-column__label">AI Engineering</span>
             </a>
         </section>
+            </div>
 
-        <section class="intro">
-            <div class="vestibule-wrap">
+        <section class="intro variant-a__arrival" id="a-journey">
+            <div class="prototype-measure">
+                <p class="prototype-kicker">Variant A · Threshold, then ledger</p>
                 <h1>Hi, I'm David.</h1>
                 <p class="lede">I'm a mathematician and AI engineer in Cape Town. I build software that helps people understand and manipulate complex systems with the goal of making better decisions faster.</p>
+                <p class="prototype-unresolved">Public factual line retained for orientation. The human introduction and narrative voice are unresolved.</p>
 
                 <!--
                     Mobile-only plain stacked list (see landing.css
@@ -118,6 +136,165 @@
                 </div>
             </div>
         </section>
+
+            <section class="variant-a__ledger" id="a-artifacts" aria-labelledby="a-artifacts-title">
+                <div class="prototype-measure">
+                    <header class="ledger-heading">
+                        <div>
+                            <p class="prototype-kicker">Possible chapter anchors</p>
+                            <h2 id="a-artifacts-title">The front door yields to a ruled artifact ledger.</h2>
+                        </div>
+                        <p class="prototype-unresolved">Chapter order, interpretation and connecting biography are intentionally unresolved.</p>
+                    </header>
+                    <article class="ledger-row">
+                        <p class="artifact-number">01 / publication</p>
+                        <div>
+                            <h3><a href="https://arxiv.org/abs/2305.03446" target="_blank" rel="noopener noreferrer">A construction of deformations to general algebras ↗</a></h3>
+                            <p>Co-authored with Dora Puljić and Agata Smoktunowicz; published in <abbr title="International Mathematics Research Notices">IMRN</abbr>.</p>
+                        </div>
+                        <p class="narrative-gap">Narrative meaning: unresolved</p>
+                    </article>
+                    <article class="ledger-row">
+                        <p class="artifact-number">02 / instrument</p>
+                        <div>
+                            <h3><a href="/instruments/guilloche/">Guilloché study →</a></h3>
+                            <p>The live generative instrument used as this prototype's expressive front door.</p>
+                        </div>
+                        <p class="narrative-gap">Place in the journey: unresolved</p>
+                    </article>
+                    <article class="ledger-row">
+                        <p class="artifact-number">03 / current practice</p>
+                        <div>
+                            <h3><a href="/ai/">AI Engineering workshop →</a></h3>
+                            <p>The existing public shell for applied AI systems and engineering practice.</p>
+                        </div>
+                        <p class="narrative-gap">Representative project: unresolved</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="prototype-contact" id="a-contact">
+                <div class="prototype-measure">
+                    <p class="prototype-kicker">Quiet constant</p>
+                    <div class="prototype-contact__links">
+                        <a href="mailto:Davidmb2018@gmail.com">Davidmb2018@gmail.com</a>
+                        <a href="https://www.linkedin.com/in/david-bowman-251b14176/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                        <a href="https://github.com/DaveArcher18" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <section class="prototype-variant prototype-variant--b" id="frame-variant-b" data-prototype-panel="B" hidden>
+            <aside class="orientation-rail" aria-label="Persistent site orientation">
+                <div>
+                    <p class="prototype-kicker">David Bowman</p>
+                    <h1>Mathematician.<br>AI engineer.</h1>
+                    <p>Cape Town</p>
+                </div>
+                <nav aria-label="On this prototype">
+                    <a href="#b-front-door">Front door</a>
+                    <a href="#b-journey">Journey</a>
+                    <a href="#b-artifacts">Artifacts</a>
+                </nav>
+                <div class="orientation-rail__contact">
+                    <a href="mailto:Davidmb2018@gmail.com">Email</a>
+                    <a href="https://github.com/DaveArcher18" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                    <a href="https://www.linkedin.com/in/david-bowman-251b14176/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                </div>
+            </aside>
+
+            <div class="variant-b__reading">
+                <header class="variant-b__heading" id="b-journey">
+                    <p class="prototype-kicker">Variant B · Persistent reading rail</p>
+                    <h2>A nonlinear reading path, held beside a constant human frame.</h2>
+                    <p class="prototype-unresolved">This is a structural proposition, not approved site copy. Narrative sequence remains unresolved.</p>
+                </header>
+                <div class="variant-b__front-door" id="b-front-door" data-guilloche-slot></div>
+                <section class="reading-thread" id="b-artifacts" aria-labelledby="b-artifacts-title">
+                    <header>
+                        <p class="prototype-kicker">Artifact thread</p>
+                        <h2 id="b-artifacts-title">Work is read as evidence inside the journey.</h2>
+                    </header>
+                    <article class="thread-entry">
+                        <p class="thread-entry__axis">Abstract systems</p>
+                        <div>
+                            <h3><a href="assets/pdfs/MasterThesis.pdf" target="_blank" rel="noopener noreferrer">Master's thesis ↗</a></h3>
+                            <p>A public piece of mathematical writing from David's time at the University of Bonn.</p>
+                        </div>
+                        <p class="narrative-gap">The lived chapter around this artifact is unresolved.</p>
+                    </article>
+                    <article class="thread-entry">
+                        <p class="thread-entry__axis">Teaching &amp; exchange</p>
+                        <div>
+                            <h3><a href="assets/pdfs/shimura_varieties_syllabus.pdf" target="_blank" rel="noopener noreferrer">Shimura Varieties seminar syllabus ↗</a></h3>
+                            <p>An introductory seminar organised with Fabian Schnelle at the Max Planck Institute for Mathematics.</p>
+                        </div>
+                        <p class="narrative-gap">The human story and sequence are unresolved.</p>
+                    </article>
+                    <article class="thread-entry">
+                        <p class="thread-entry__axis">Constructed systems</p>
+                        <div>
+                            <h3><a href="/instruments/guilloche/">Guilloché study →</a></h3>
+                            <p>A live software instrument joining mathematical pattern, material study and interaction.</p>
+                        </div>
+                        <p class="narrative-gap">Its eventual chapter role is unresolved.</p>
+                    </article>
+                </section>
+                <nav class="archive-bridge" aria-label="Existing public records">
+                    <a href="/past.html">Mathematical archive →</a>
+                    <a href="/ai/">Current engineering workshop →</a>
+                </nav>
+            </div>
+        </section>
+
+        <section class="prototype-variant prototype-variant--c" id="frame-variant-c" data-prototype-panel="C" hidden>
+            <header class="orientation-folio" aria-label="Site orientation">
+                <div class="orientation-folio__name">
+                    <p class="prototype-kicker">A factual folio</p>
+                    <h1>David<br>Bowman</h1>
+                </div>
+                <dl class="orientation-folio__facts">
+                    <div><dt>Based</dt><dd>Cape Town</dd></div>
+                    <div><dt>Practices</dt><dd>Mathematics<br>AI engineering</dd></div>
+                    <div><dt>Public record</dt><dd><a href="/past.html">Mathematical archive →</a><br><a href="/ai/">Engineering workshop →</a></dd></div>
+                </dl>
+                <nav class="orientation-folio__contact" aria-label="Contact David">
+                    <a href="mailto:Davidmb2018@gmail.com">Email</a>
+                    <a href="https://github.com/DaveArcher18" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                    <a href="https://www.linkedin.com/in/david-bowman-251b14176/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                </nav>
+            </header>
+            <section class="variant-c__preface">
+                <p class="prototype-kicker">Variant C · Orientation before expression</p>
+                <p class="prototype-lede">I'm a mathematician and AI engineer in Cape Town. I build software that helps people understand and manipulate complex systems with the goal of making better decisions faster.</p>
+                <p class="prototype-unresolved">Public factual line retained. This factual preface tests hierarchy only; the final human introduction is unresolved.</p>
+            </section>
+            <section class="object-folio" aria-labelledby="c-object-title">
+                <aside class="object-folio__caption">
+                    <p class="prototype-kicker">Front door 01</p>
+                    <h2 id="c-object-title">Guilloché study</h2>
+                    <p>The changing expressive world is treated as one named exhibit inside the stable site.</p>
+                </aside>
+                <div class="object-folio__stage" data-guilloche-slot></div>
+                <aside class="object-folio__notes">
+                    <p class="prototype-kicker">What remains constant</p>
+                    <p>Name, facts, public artifacts and contact.</p>
+                    <p class="prototype-unresolved">Future front doors and their cadence are unresolved.</p>
+                </aside>
+            </section>
+            <section class="dossier" aria-labelledby="c-dossier-title">
+                <header>
+                    <p class="prototype-kicker">Chapter index</p>
+                    <h2 id="c-dossier-title">An evidence table, ready for a biography that has not been written yet.</h2>
+                </header>
+                <div class="dossier-row dossier-row--head" aria-hidden="true"><span>Field</span><span>Public artifact</span><span>Narrative status</span></div>
+                <article class="dossier-row"><h3>Research</h3><p><a href="https://doi.org/10.1093/imrn/rnae077" target="_blank" rel="noopener noreferrer">A construction of deformations to general algebras ↗</a></p><p class="narrative-gap">Context unresolved</p></article>
+                <article class="dossier-row"><h3>Mathematical writing</h3><p><a href="assets/pdfs/A_Story_about_Schemes.pdf" target="_blank" rel="noopener noreferrer">A Story about Schemes ↗</a></p><p class="narrative-gap">Context unresolved</p></article>
+                <article class="dossier-row"><h3>Software instrument</h3><p><a href="/instruments/guilloche/">Guilloché study →</a></p><p class="narrative-gap">Context unresolved</p></article>
+                <article class="dossier-row"><h3>Current practice</h3><p><a href="/ai/">AI Engineering workshop →</a></p><p class="narrative-gap">Representative artifact unresolved</p></article>
+            </section>
+        </section>
     </main>
 
     <footer class="vestibule-footer">
@@ -127,6 +304,7 @@
         </div>
     </footer>
 
+    <script src="assets/js/frame-prototype.js"></script>
     <script type="module" src="assets/js/landing.js"></script>
 </body>
 </html>

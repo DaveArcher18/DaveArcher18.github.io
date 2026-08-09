@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Dev-only test tooling for David Bowman's personal website. The site itself remains plain static HTML/CSS/JS with no build step; this package exists only to run tests locally.",
   "scripts": {
+    "prototype:frame": "python3 -m http.server 4193",
     "test:unit": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "test": "npm run test:unit && npm run test:e2e"
