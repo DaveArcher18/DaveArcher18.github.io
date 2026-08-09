@@ -1,0 +1,106 @@
+{
+  "$schema": "/assets/artifacts/manifest.schema.json",
+  "schema_version": 1,
+  "manifest_status": "scaffold",
+  "artifacts": [
+    {
+      "id": "guilloche-instrument",
+      "kind": "instrument",
+      "canonical_url": "/instruments/guilloche/",
+      "route_scope": "site",
+      "publication_status": "build_only",
+      "provenance_status": "unknown",
+      "review_status": "review_required"
+    },
+    {
+      "id": "a-story-about-schemes",
+      "kind": "document",
+      "canonical_url": "/assets/pdfs/A_Story_about_Schemes.pdf",
+      "route_scope": "site",
+      "publication_status": "public",
+      "provenance_status": "unknown",
+      "review_status": "review_required"
+    },
+    {
+      "id": "kleine-ag-march-2025-report",
+      "kind": "document",
+      "canonical_url": "/assets/pdfs/KleineAGMarch2025Report.pdf",
+      "route_scope": "site",
+      "publication_status": "public",
+      "provenance_status": "unknown",
+      "review_status": "review_required"
+    },
+    {
+      "id": "masters-thesis",
+      "kind": "document",
+      "canonical_url": "/assets/pdfs/MasterThesis.pdf",
+      "route_scope": "site",
+      "publication_status": "public",
+      "provenance_status": "unknown",
+      "review_status": "review_required"
+    },
+    {
+      "id": "stable-categories-and-t-structures-notes",
+      "kind": "document",
+      "canonical_url": "/assets/pdfs/Stable_categories_and_t_structures_notes.pdf",
+      "route_scope": "site",
+      "publication_status": "public",
+      "provenance_status": "unknown",
+      "review_status": "review_required"
+    },
+    {
+      "id": "ambidexterity-syllabus-to-christmas",
+      "kind": "document",
+      "canonical_url": "/assets/pdfs/ambidexterity_syllabus_to_christmas.pdf",
+      "route_scope": "site",
+      "publication_status": "public",
+      "provenance_status": "unknown",
+      "review_status": "review_required"
+    },
+    {
+      "id": "bachelors-dissertation",
+      "kind": "document",
+      "canonical_url": "/assets/pdfs/bachelors_diss.pdf",
+      "route_scope": "site",
+      "publication_status": "public",
+      "provenance_status": "unknown",
+      "review_status": "review_required"
+    },
+    {
+      "id": "shimura-varieties-syllabus",
+      "kind": "document",
+      "canonical_url": "/assets/pdfs/shimura_varieties_syllabus.pdf",
+      "route_scope": "site",
+      "publication_status": "public",
+      "provenance_status": "unknown",
+      "review_status": "review_required"
+    },
+    {
+      "id": "shimura-varieties-talk-2",
+      "kind": "document",
+      "canonical_url": "/assets/pdfs/sv-talk2.pdf",
+      "route_scope": "site",
+      "publication_status": "public",
+      "provenance_status": "unknown",
+      "review_status": "review_required"
+    },
+    {
+      "id": "shimura-varieties-talk-3",
+      "kind": "document",
+      "canonical_url": "/assets/pdfs/sv-talk3.pdf",
+      "route_scope": "site",
+      "publication_status": "public",
+      "provenance_status": "unknown",
+      "review_status": "review_required"
+    },
+    {
+      "id": "homology-db",
+      "kind": "project_namespace",
+      "canonical_url": "https://davearcher18.github.io/homology-db/",
+      "route_scope": "external",
+      "publication_status": "public",
+      "provenance_status": "unknown",
+      "review_status": "review_required"
+    }
+  ]
+}
