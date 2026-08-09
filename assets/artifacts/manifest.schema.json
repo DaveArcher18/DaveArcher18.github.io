@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://davearcher18.github.io/assets/artifacts/manifest.schema.json",
+  "title": "David Bowman public artifact manifest",
+  "description": "A conservative public route and review-status scaffold. It does not assert ownership, authorship, licence, or permission.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schema_version", "manifest_status", "artifacts"],
+  "properties": {
+    "$schema": {
+      "const": "/assets/artifacts/manifest.schema.json"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "manifest_status": {
+      "const": "scaffold"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "canonical_url",
+        "route_scope",
+        "publication_status",
+        "provenance_status",
+        "review_status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "kind": {
+          "enum": ["document", "instrument", "project_namespace"]
+        },
+        "canonical_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "route_scope": {
+          "enum": ["site", "external"]
+        },
+        "publication_status": {
+          "enum": ["public", "build_only"]
+        },
+        "provenance_status": {
+          "enum": ["unknown", "documented"]
+        },
+        "review_status": {
+          "enum": ["review_required", "reviewed"]
+        }
+      }
+    }
+  }
+}
