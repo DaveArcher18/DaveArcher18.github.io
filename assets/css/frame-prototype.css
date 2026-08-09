@@ -11,6 +11,16 @@
   padding-bottom: 4.8rem;
 }
 
+/* The prototype rejects the old discipline triad: the existing guilloché
+   engine is the entire expressive stage in every structural variant. */
+.frame-prototype .field-stage {
+  justify-content: center;
+}
+
+.frame-prototype .field-disc {
+  flex: 1 1 100%;
+}
+
 .prototype-variant[hidden] {
   display: none !important;
 }
@@ -52,6 +62,10 @@
   line-height: 1.35;
   letter-spacing: -0.015em;
   color: var(--ink-soft);
+}
+
+.prototype-copy-label {
+  margin-top: 1.5rem;
 }
 
 .frame-prototype h1,
@@ -151,6 +165,37 @@
   margin: 1rem 0 0;
   font-size: clamp(3.4rem, 7vw, 7rem);
   line-height: 0.94;
+}
+
+.variant-a__arrival .prototype-kicker:first-child {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.variant-a__arrival h1 {
+  grid-column: 1;
+  grid-row: 2 / span 3;
+}
+
+.variant-a__arrival .prototype-copy-label {
+  grid-column: 2;
+  grid-row: 1;
+  margin-top: 0;
+}
+
+.variant-a__arrival .lede {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.variant-a__arrival .prototype-unresolved {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.variant-a__arrival .contact-row {
+  grid-column: 2;
+  grid-row: 4;
 }
 
 .variant-a__arrival .lede {
@@ -598,6 +643,11 @@ body[data-prototype-variant="B"] > .vestibule-footer {
 
   .variant-a__arrival .prototype-measure {
     gap: 2.5rem;
+  }
+
+  .variant-a__arrival .prototype-measure > * {
+    grid-column: auto;
+    grid-row: auto;
   }
 
   .ledger-row,
