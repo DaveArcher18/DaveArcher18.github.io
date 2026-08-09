@@ -20,6 +20,7 @@ for (const fragment of FRAGMENTS) {
 
     expect(response?.ok()).toBe(true);
     await expect(page.locator(`#${fragment}`)).toHaveCount(1);
+    await expect(page.locator(`#${fragment}`)).toBeVisible();
   });
 }
 
@@ -73,6 +74,9 @@ test('the public artifact manifest exposes only the conservative identifier/stat
 });
 
 test('Homology DB remains an external namespace without a network assertion', async ({ request }) => {
+  const localNamespaceResponse = await request.get('/homology-db/');
+  expect(localNamespaceResponse.status()).toBe(404);
+
   const manifest = await (await request.get(MANIFEST_ROUTE)).json();
   const artifact = manifest.artifacts.find(({ id }) => id === 'homology-db');
 
