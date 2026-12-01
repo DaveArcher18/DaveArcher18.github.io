@@ -1,7 +1,7 @@
 branding/
+.DS_Store
 
-# Slice E dev-only tooling (Playwright + Node deps) -- never required to
-# serve the production site, which stays plain static HTML/CSS/JS.
+# Dev-only tooling
 node_modules/
 test-results/
 playwright-report/

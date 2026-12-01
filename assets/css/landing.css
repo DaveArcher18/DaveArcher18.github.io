@@ -694,3 +694,277 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------------------------------------------------------------------- */
+/* wing pages — shared editorial components                               */
+/* ---------------------------------------------------------------------- */
+
+.wing-intro {
+  max-width: 62ch;
+  margin: 1.25rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.wing-section {
+  margin-top: 3.6rem;
+}
+
+.wing-section h2 {
+  margin: 0 0 1rem;
+  font-family: var(--serif);
+  font-size: clamp(1.22rem, 1.6vw, 1.42rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.wing-section__note {
+  max-width: 62ch;
+  margin: 0 0 1.4rem;
+  color: var(--ink-muted);
+  font-size: 0.96rem;
+  line-height: 1.7;
+}
+
+.wing-entry {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 1.6rem;
+  padding: 1.45rem 0;
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.wing-entry:last-child {
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.wing-entry__meta {
+  padding-top: 0.12rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  line-height: 1.7;
+  color: var(--ink-muted);
+}
+
+.wing-entry__body h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.wing-entry__body p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.wing-entry__body p + p {
+  margin-top: 0.55rem;
+}
+
+.wing-entry__body strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.wing-entry__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin-top: 0.75rem;
+}
+
+.wing-entry__links a {
+  padding-bottom: 1px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.wing-entry__links a:hover,
+.wing-entry__links a:focus-visible {
+  color: var(--ink);
+  border-bottom-color: var(--ink-soft);
+}
+
+/* three capability themes */
+
+.wing-themes {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.8rem;
+}
+
+@media (min-width: 761px) {
+  .wing-themes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.8rem;
+  }
+}
+
+.wing-theme__num {
+  display: block;
+  margin-bottom: 0.65rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: hsl(var(--event-h) var(--event-s) var(--event-l));
+}
+
+.wing-theme h3 {
+  margin: 0 0 0.5rem;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.wing-theme p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.93rem;
+  line-height: 1.7;
+}
+
+/* timeline */
+
+.wing-timeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 2.2rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.wing-timeline__item {
+  position: relative;
+  padding: 1.4rem 0.9rem 0 0;
+}
+
+.wing-timeline__item::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: hsl(var(--event-h) var(--event-s) var(--event-l));
+}
+
+.wing-timeline__year {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.wing-timeline__place {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+/* principles */
+
+.wing-principles {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.3rem;
+}
+
+@media (min-width: 761px) {
+  .wing-principles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.8rem;
+  }
+}
+
+.wing-principles p {
+  margin: 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--hairline-soft);
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* compact conference list */
+
+.wing-conferences {
+  margin-top: 0.4rem;
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.wing-conferences p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.68rem 0;
+  border-bottom: 1px solid var(--hairline-soft);
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.wing-conferences span {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.wing-contact {
+  margin-top: 1.4rem;
+}
+
+@media (max-width: 640px) {
+  .wing-section {
+    margin-top: 2.8rem;
+  }
+
+  .wing-entry {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+    padding: 1.25rem 0;
+  }
+
+  .wing-entry__meta {
+    padding-top: 0;
+  }
+
+  .wing-timeline {
+    grid-template-columns: 1fr;
+    border-top: 0;
+    border-left: 1px solid var(--hairline-soft);
+    margin-left: 3px;
+    padding-left: 1.25rem;
+  }
+
+  .wing-timeline__item {
+    padding: 0 0 1.15rem;
+  }
+
+  .wing-timeline__item::before {
+    top: 0.35rem;
+    left: -1.6rem;
+  }
+
+  .wing-conferences p {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+}
