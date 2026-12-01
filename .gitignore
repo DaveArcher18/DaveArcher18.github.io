@@ -1,2 +1,8 @@
 branding/
 .DS_Store
+
+# Dev-only tooling
+node_modules/
+test-results/
+playwright-report/
+playwright/.cache/

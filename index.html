@@ -1,307 +1,132 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="David Bowman is an AI engineer and product builder in Cape Town. He builds AI products end to end, from discovery and design through to deployment, with a background in mathematics.">
+    <meta name="description" content="David Bowman is a mathematician and AI engineer in Cape Town. He builds software that helps people understand and manipulate complex systems.">
     <meta name="author" content="David Bowman">
-    <meta property="og:title" content="David Bowman | AI Engineer and Product Builder">
-    <meta property="og:description" content="An AI engineer and product builder in Cape Town, with a background in mathematics.">
+    <meta property="og:title" content="David Bowman">
+    <meta property="og:description" content="Mathematician and AI engineer in Cape Town. I build software that helps people understand and manipulate complex systems with the goal of making better decisions faster.">
     <meta property="og:type" content="website">
-    <title>David Bowman | AI Engineer and Product Builder</title>
+    <title>David Bowman</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "David Bowman",
-        "jobTitle": "AI Engineer and Product Builder",
-        "description": "David Bowman is an AI engineer and product builder in Cape Town. He builds AI products end to end, from discovery and design through to deployment, with a background in mathematics.",
-        "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Cape Town",
-            "addressCountry": "ZA"
-        },
-        "url": "https://davearcher18.github.io/",
-        "sameAs": [
-            "https://www.linkedin.com/in/david-bowman-251b14176/",
-            "https://github.com/DaveArcher18"
-        ],
-        "knowsAbout": [
-            "AI engineering",
-            "agent systems",
-            "evaluation",
-            "product engineering",
-            "automation",
-            "mathematics",
-            "stable homotopy theory",
-            "algebraic topology"
-        ]
-    }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/landing.css">
 </head>
-<body>
-    <header class="site-header" id="top">
-        <nav class="navigation" aria-label="Primary navigation">
-            <a class="brand" href="#top" aria-label="David Bowman home">David Bowman</a>
-            <div class="nav-links">
-                <a href="#ai-engineering">AI Engineering</a>
-                <a href="#how-i-work">How I Work</a>
-                <a href="#mathematics">Mathematics</a>
-                <a href="#writing">Writing</a>
-                <a href="#contact">Contact</a>
-            </div>
-        </nav>
-
-        <section class="hero" aria-labelledby="hero-title">
-            <div class="hero-copy">
-                <p class="eyebrow">AI engineer and product builder, Cape Town</p>
-                <h1 id="hero-title">AI engineering with a clear, human touch.</h1>
-                <p class="hero-intro">I am David Bowman, an AI engineer and product builder. I have spent the last year shipping AI products end to end: finding the problem with the people who have it, designing the interface, and building the system that runs it.</p>
-                <p class="hero-intro">My background is in mathematics, where I learned to navigate complex ideas, communicate carefully, and build structure around ambiguity. I bring that same approach to applied AI engineering today.</p>
-                <div class="hero-actions" aria-label="Featured links">
-                    <a class="button primary" href="#ai-engineering">What I Do</a>
-                    <a class="button secondary" href="#mathematics">Past Life As A Mathematician</a>
-                </div>
-            </div>
-            <aside class="hero-card" aria-label="Profile highlights">
-                <p class="card-kicker">Current focus</p>
-                <ul class="highlight-list">
-                    <li>AI products end to end, from discovery to deployment</li>
-                    <li>Agent tooling, retrieval, and tool calling</li>
-                    <li>Evaluation and reliability for non-deterministic systems</li>
-                    <li>Clear communication with technical and non-technical teams</li>
-                </ul>
-            </aside>
-        </section>
+<body class="vestibule" id="top">
+    <header class="quiet-header">
+        <div class="quiet-header__inner">
+            <a class="wordmark" href="/">David Bowman</a>
+        </div>
     </header>
 
     <main>
-        <section class="section" id="ai-engineering" aria-labelledby="ai-heading">
-            <div class="section-heading">
-                <p class="eyebrow">Current work</p>
-                <h2 id="ai-heading">AI Engineering</h2>
-                <p>I help turn modern AI capability into dependable systems that support real teams and real operating problems. I keep client specifics confidential, so this is a summary of the work rather than a portfolio.</p>
-            </div>
-            <div class="feature-card">
-                <div>
-                    <p class="card-kicker">Founding AI Engineer</p>
-                    <h3>Underbite AI</h3>
-                    <p>Built and shipped two products end to end: a student-support platform for schools and mentors, and an inspection management platform for a quality surveying company covering scheduling, photo capture, reporting, and corrective actions.</p>
+        <section class="field-stage" aria-label="Mathematics, the guilloché study, and AI Engineering">
+            <!--
+                Three full-height sibling regions. Each <a> is both the
+                visual content (texture or engraved disc) and the section's
+                one real click target for that destination -- there is no
+                separate invisible hit-area layered on top. On mobile
+                (<=640px) .field-column is not rendered at all (see
+                landing.css); Mathematics/AI Engineering stay reachable
+                there via the plain stacked list in .intro (.intro-links).
+
+                Pointer/keyboard-driven intensity (assets/js/hero-intensity.js)
+                is wired in the next slice -- this markup only establishes
+                the resting/idle appearance: the disc prominent, both
+                textures present but quiet.
+            -->
+            <a class="field-column field-column--maths" href="/maths/">
+                <span class="field-column__texture field-column__texture--chalk" aria-hidden="true"></span>
+                <span class="field-column__label">Mathematics</span>
+            </a>
+
+            <a class="field-disc" href="/instruments/guilloche/" aria-label="Open the guilloché study">
+                <div class="field-placeholder" aria-hidden="true">
+                    <!--
+                        Static achromatic engraved placeholder. This is the
+                        permanent no-JS/no-canvas state and the deliberate
+                        fallback if canvas initialization ever fails once the
+                        live renderer is added in a later slice. Its edges
+                        are softened into the surrounding void by the
+                        radial-gradient mask on .field-disc, not by
+                        redrawing the geometry itself.
+                    -->
+                    <svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="presentation">
+                        <g fill="none" stroke="var(--ink-faint)" stroke-width="0.7">
+                            <path d="M300 230Q326 187 330 237Q372 209 355 256Q405 250 368 284Q416 300 368 316Q405 350 355 344Q372 391 330 363Q326 413 300 370Q274 413 270 363Q228 391 245 344Q195 350 232 316Q184 300 232 284Q195 250 245 256Q228 209 270 237Q274 187 300 230Z"/>
+                            <path d="M300 198Q333 156 344 208Q392 184 380 236Q433 236 399 277Q448 300 399 323Q433 364 380 364Q392 416 344 392Q333 444 300 402Q267 444 256 392Q208 416 220 364Q167 364 201 323Q152 300 201 277Q167 236 220 236Q208 184 256 208Q267 156 300 198Z"/>
+                            <path d="M300 166Q340 124 358 179Q412 159 405 216Q462 222 431 270Q480 300 431 330Q462 378 405 384Q412 441 358 421Q340 476 300 434Q260 476 242 421Q188 441 195 384Q138 378 169 330Q120 300 169 270Q138 222 195 216Q188 159 242 179Q260 124 300 166Z"/>
+                            <path d="M300 134Q347 93 372 150Q432 134 430 197Q491 208 462 263Q512 300 462 337Q491 392 430 403Q432 466 372 450Q347 507 300 466Q253 507 228 450Q168 466 170 403Q109 392 138 337Q88 300 138 263Q109 208 170 197Q168 134 228 150Q253 93 300 134Z"/>
+                            <path d="M300 102Q354 65 386 122Q450 111 455 177Q517 195 493 256Q541 300 493 344Q517 405 455 423Q450 489 386 478Q354 535 300 498Q246 535 214 478Q150 489 145 423Q83 405 107 344Q59 300 107 256Q83 195 145 177Q150 111 214 122Q246 65 300 102Z"/>
+                            <path d="M300 72Q360 38 399 95Q467 90 478 158Q542 184 522 249Q568 300 522 351Q542 416 478 442Q467 510 399 505Q360 562 300 528Q240 562 201 505Q133 510 122 442Q58 416 78 351Q32 300 78 249Q58 184 122 158Q133 90 201 95Q240 38 300 72Z"/>
+                            <path d="M300 44Q365 14 411 69Q483 71 500 140Q564 173 550 243Q593 300 550 357Q564 427 500 460Q483 529 411 531Q365 586 300 556Q235 586 189 531Q117 529 100 460Q36 427 50 357Q7 300 50 243Q36 173 100 140Q117 71 189 69Q235 14 300 44Z"/>
+                            <path d="M300 18Q371 -11 422 46Q499 50 520 124Q588 161 575 237Q619 300 575 363Q588 439 520 476Q499 550 422 554Q371 611 300 582Q229 611 178 554Q101 550 80 476Q12 439 25 363Q-19 300 25 237Q12 161 80 124Q101 50 178 46Q229 -11 300 18Z"/>
+                        </g>
+                        <g stroke="var(--ink-faint)" stroke-width="0.4" opacity="0.6">
+                            <line x1="300" y1="238" x2="300" y2="10"/>
+                            <line x1="327" y1="244" x2="426" y2="39"/>
+                            <line x1="348" y1="261" x2="527" y2="119"/>
+                            <line x1="360" y1="286" x2="583" y2="235"/>
+                            <line x1="360" y1="314" x2="583" y2="365"/>
+                            <line x1="348" y1="339" x2="527" y2="481"/>
+                            <line x1="327" y1="356" x2="426" y2="561"/>
+                            <line x1="300" y1="362" x2="300" y2="590"/>
+                            <line x1="273" y1="356" x2="174" y2="561"/>
+                            <line x1="252" y1="339" x2="73" y2="481"/>
+                            <line x1="240" y1="314" x2="17" y2="365"/>
+                            <line x1="240" y1="286" x2="17" y2="235"/>
+                            <line x1="252" y1="261" x2="73" y2="119"/>
+                            <line x1="273" y1="244" x2="174" y2="39"/>
+                        </g>
+                        <circle cx="300" cy="300" r="46" fill="none" stroke="var(--ink-muted)" stroke-width="0.7"/>
+                        <circle cx="300" cy="300" r="2.5" fill="var(--ink-soft)"/>
+                    </svg>
                 </div>
-                <span class="year-pill">2026</span>
-            </div>
-            <div class="feature-card">
-                <div>
-                    <p class="card-kicker">AI Engineer</p>
-                    <h3>Elixirr Digital</h3>
-                    <p>Built AI workflows and agent tooling for financial and economic analysis, an automation for Google Ads account management, and an AI adoption dashboard for a large enterprise client.</p>
-                </div>
-                <span class="year-pill">2026</span>
-            </div>
-            <div class="feature-card">
-                <div>
-                    <p class="card-kicker">AI Specialist</p>
-                    <h3>OMVI</h3>
-                    <p>Built a full-stack AI agent directory with retrieval, tool calling, and analytics, plus an automated pipeline for analysing agents.</p>
-                </div>
-                <span class="year-pill">2025</span>
-            </div>
-            <div class="card-grid three-columns">
-                <article class="content-card">
-                    <h3>Applied AI Tools</h3>
-                    <p>Building AI-enabled tools that fit naturally into how people already work, with a focus on usefulness over novelty.</p>
-                </article>
-                <article class="content-card">
-                    <h3>Process Improvement</h3>
-                    <p>Looking for repeated manual steps, information bottlenecks, and decision points where careful automation can make work smoother.</p>
-                </article>
-                <article class="content-card">
-                    <h3>Knowledge Systems</h3>
-                    <p>Helping teams capture, structure, search, and reuse complex information through thoughtful AI systems and interfaces.</p>
-                </article>
-            </div>
+            </a>
+
+            <a class="field-column field-column--ai" href="/ai/">
+                <span class="field-column__texture field-column__texture--panel" aria-hidden="true"></span>
+                <span class="field-column__label">AI Engineering</span>
+            </a>
         </section>
 
-        <section class="section accent-section" id="how-i-work" aria-labelledby="work-heading">
-            <div class="section-heading">
-                <p class="eyebrow">Working style</p>
-                <h2 id="work-heading">How I Work</h2>
-                <p>I aim to be the kind of engineer clients enjoy working with: clear, curious, helpful, and careful with the details.</p>
-            </div>
-            <div class="principles">
-                <article>
-                    <h3>Translate Complexity</h3>
-                    <p>I like making technical ideas understandable, whether that means explaining progress, surfacing blockers, or turning fuzzy requirements into concrete next steps.</p>
-                </article>
-                <article>
-                    <h3>Own The Details</h3>
-                    <p>I care about code quality, accuracy, dependable delivery, and security, especially as AI systems move quickly into sensitive business processes.</p>
-                </article>
-                <article>
-                    <h3>Learn In Public</h3>
-                    <p>AI engineering moves quickly, so I stay adaptable: testing new tools, learning from mistakes, and keeping the focus on business value.</p>
-                </article>
-                <article>
-                    <h3>Collaborate Well</h3>
-                    <p>I value respectful collaboration and active listening, especially when bridging technical implementation and operational goals.</p>
-                </article>
-            </div>
-        </section>
+        <section class="intro">
+            <div class="vestibule-wrap">
+                <h1>Hi, I'm David.</h1>
+                <p class="lede">I'm a mathematician and AI engineer in Cape Town. I build software that helps people understand and manipulate complex systems with the goal of making better decisions faster.</p>
 
-        <section class="section math-section" id="mathematics" aria-labelledby="math-heading">
-            <div class="section-heading">
-                <p class="eyebrow">Background</p>
-                <h2 id="math-heading">Past Life As A Mathematician</h2>
-                <p>Before moving into AI engineering, I studied mathematics at the University of Bonn. My interests included stable homotopy theory, algebraic geometry, and chromatic homotopy theory. I still keep this work visible because it shaped how I learn, explain, and organise complex material.</p>
-            </div>
+                <!--
+                    Mobile-only plain stacked list (see landing.css
+                    .intro-links, shown <=640px): on mobile the hero
+                    collapses to just the disc, so Mathematics/AI
+                    Engineering stay reachable here as ordinary links, not
+                    styled as cards. Hidden on desktop, where the hero's own
+                    flanking columns already are the real destinations.
+                -->
+                <nav class="intro-links" aria-label="Explore by discipline">
+                    <a href="/maths/">Mathematics</a>
+                    <a href="/ai/">AI Engineering</a>
+                </nav>
 
-            <div class="feature-card">
-                <div>
-                    <p class="card-kicker">Publication</p>
-                    <h3><a href="https://arxiv.org/abs/2305.03446" target="_blank" rel="noopener noreferrer">A construction of deformations to general algebras</a></h3>
-                    <p>Co-authored with Dora Puljic and Agata Smoktunowicz. Published in the International Mathematics Research Notices in 2024, with links to the <a href="https://doi.org/10.1093/imrn/rnae077" target="_blank" rel="noopener noreferrer">DOI</a> and a <a href="https://www.youtube.com/watch?v=7TiXML6meLM" target="_blank" rel="noopener noreferrer">related talk</a>.</p>
+                <div class="contact-row">
+                    <a href="mailto:Davidmb2018@gmail.com">Davidmb2018@gmail.com</a>
+                    <a href="https://www.linkedin.com/in/david-bowman-251b14176/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                    <a href="https://github.com/DaveArcher18" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
                 </div>
-                <span class="year-pill">2024</span>
             </div>
-
-            <div class="feature-card">
-                <div>
-                    <p class="card-kicker">Master's thesis</p>
-                    <h3><a href="assets/pdfs/MasterThesis.pdf" target="_blank" rel="noopener noreferrer">Master's Thesis</a></h3>
-                    <p>A longer piece of mathematical writing from my time at the University of Bonn.</p>
-                </div>
-                <span class="year-pill">2026</span>
-            </div>
-
-            <div class="card-grid two-columns">
-                <article class="content-card">
-                    <p class="card-kicker">Organised seminar</p>
-                    <h3>Shimura Varieties and their Canonical Models</h3>
-                    <p>Introductory seminar organised with Fabian Schnelle in Sommersemester 2025 at the Max Planck Institute for Mathematics.</p>
-                    <p class="link-row">
-                        <a href="assets/pdfs/shimura_varieties_syllabus.pdf" target="_blank" rel="noopener noreferrer">Syllabus</a>
-                        <a href="assets/pdfs/sv-talk2.pdf" target="_blank" rel="noopener noreferrer">Talk 2 notes</a>
-                        <a href="assets/pdfs/sv-talk3.pdf" target="_blank" rel="noopener noreferrer">Talk 3 notes</a>
-                    </p>
-                </article>
-                <article class="content-card">
-                    <p class="card-kicker">Organised seminar</p>
-                    <h3>K(n)-local and T(n)-local Ambidexterity</h3>
-                    <p>Wintersemester 2024/2025 seminar organised with Itamar Mor on ambidexterity in chromatic homotopy theory.</p>
-                    <p class="link-row">
-                        <a href="assets/pdfs/ambidexterity_syllabus_to_christmas.pdf" target="_blank" rel="noopener noreferrer">Syllabus</a>
-                    </p>
-                </article>
-                <article class="content-card">
-                    <p class="card-kicker">Workshop organisation</p>
-                    <h3>Kleine AT I - Spectral Sequences and the Even Filtration</h3>
-                    <p>Co-organised and cofounded with Tobias Barthel and Wern Juin Gabriel Ong. Kleine AT is a one-day workshop series for early-career algebraic topologists in NRW and nearby regions.</p>
-                    <p class="link-row">
-                        <a href="https://kleineat.github.io/" target="_blank" rel="noopener noreferrer">Kleine AT</a>
-                    </p>
-                </article>
-                <article class="content-card">
-                    <p class="card-kicker">Workshop organisation</p>
-                    <h3>Kleine AG - Canonical models of Shimura Varieties</h3>
-                    <p>Meeting organised with Abhijit Aryampilly Jayanthan in March 2025.</p>
-                    <p class="link-row">
-                        <a href="https://math.uni-paderborn.de/ag/arbeitsgruppe-algebra-und-zahlentheorie/kleine-ag" target="_blank" rel="noopener noreferrer">Event page</a>
-                        <a href="assets/pdfs/KleineAGMarch2025Report.pdf" target="_blank" rel="noopener noreferrer">Report</a>
-                    </p>
-                </article>
-            </div>
-        </section>
-
-        <section class="section" id="writing" aria-labelledby="writing-heading">
-            <div class="section-heading">
-                <p class="eyebrow">Archive</p>
-                <h2 id="writing-heading">Writing And Notes</h2>
-                <p>Informal notes, seminar material, and writing from my mathematical work.</p>
-            </div>
-            <div class="resource-list">
-                <a class="resource-item" href="assets/pdfs/A_Story_about_Schemes.pdf" target="_blank" rel="noopener noreferrer">
-                    <span>
-                        <strong>A Story about Schemes</strong>
-                        <small>Informal notes introducing schemes through affine schemes and commutative rings.</small>
-                    </span>
-                    <span aria-hidden="true">PDF</span>
-                </a>
-                <a class="resource-item" href="assets/pdfs/Stable_categories_and_t_structures_notes.pdf" target="_blank" rel="noopener noreferrer">
-                    <span>
-                        <strong>Stable infinity-Categories and t-structures</strong>
-                        <small>Notes for a seminar based on Lurie's Higher Algebra.</small>
-                    </span>
-                    <span aria-hidden="true">PDF</span>
-                </a>
-                <a class="resource-item" href="assets/pdfs/bachelors_diss.pdf" target="_blank" rel="noopener noreferrer">
-                    <span>
-                        <strong>Bachelor's Dissertation</strong>
-                        <small>Earlier mathematical writing kept as part of the archive.</small>
-                    </span>
-                    <span aria-hidden="true">PDF</span>
-                </a>
-            </div>
-        </section>
-
-        <section class="section" id="conferences" aria-labelledby="conferences-heading">
-            <div class="section-heading">
-                <p class="eyebrow">Community</p>
-                <h2 id="conferences-heading">Conferences And Workshops</h2>
-                <p>A selection of workshops and conferences I attended while active in mathematics.</p>
-            </div>
-            <div class="timeline-list">
-                <article>
-                    <h3><a href="https://sites.google.com/view/workshop-ec2025" target="_blank" rel="noopener noreferrer">Workshop: Lurie's Elliptic Cohomology</a></h3>
-                    <p>Wuppertal, April 2025</p>
-                </article>
-                <article>
-                    <h3><a href="https://www.newton.ac.uk/event/eht/" target="_blank" rel="noopener noreferrer">Equivariant homotopy theory in context</a></h3>
-                    <p>Cambridge, January 2025</p>
-                </article>
-                <article>
-                    <h3><a href="https://www.icms.org.uk/ArithmeticGeometrySpaceandTime" target="_blank" rel="noopener noreferrer">Arithmetic, Geometry, Space and Time</a></h3>
-                    <p>Edinburgh, November 2024</p>
-                </article>
-                <article>
-                    <h3><a href="https://www.mpim-bonn.mpg.de/UHT" target="_blank" rel="noopener noreferrer">Unstable Homotopy Theory</a></h3>
-                    <p>Bonn, November 2024</p>
-                </article>
-                <article>
-                    <h3><a href="https://www.math.uni-bielefeld.de/birep/meetings/betti2024/" target="_blank" rel="noopener noreferrer">Betti numbers in commutative algebra and equivariant homotopy theory</a></h3>
-                    <p>Bielefeld, September 2024</p>
-                </article>
-                <article>
-                    <h3><a href="https://www.math.univ-paris13.fr/~harpaz/realk/" target="_blank" rel="noopener noreferrer">Real algebraic K-theory and trace methods</a></h3>
-                    <p>Paris, May 2024</p>
-                </article>
-            </div>
-        </section>
-
-        <section class="section contact-section" id="contact" aria-labelledby="contact-heading">
-            <div class="section-heading">
-                <p class="eyebrow">Contact</p>
-                <h2 id="contact-heading">Get In Touch</h2>
-                <p>If you are building something with AI and want someone who can take it from idea to production, I would be happy to talk.</p>
-            </div>
-            <div class="contact-links">
-                <a href="mailto:Davidmb2018@gmail.com">Davidmb2018@gmail.com</a>
-                <a href="https://www.linkedin.com/in/david-bowman-251b14176/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                <a href="https://github.com/DaveArcher18" target="_blank" rel="noopener noreferrer">GitHub</a>
-            </div>
-            <p class="disclaimer">This is David Bowman's personal website.</p>
         </section>
     </main>
 
-    <footer class="site-footer">
-        <p>&copy; <span id="current-year">2026</span> David Bowman. Built as a lightweight static site.</p>
-        <a href="#top">Back to top</a>
+    <footer class="vestibule-footer">
+        <div class="vestibule-wrap">
+            <span>© 2026 David Bowman</span>
+            <a href="#top">↑ top</a>
+        </div>
     </footer>
 
-    <script src="script.js"></script>
+    <script type="module" src="assets/js/landing.js"></script>
 </body>
 </html>
