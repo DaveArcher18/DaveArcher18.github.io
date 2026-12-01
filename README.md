@@ -1,6 +1,6 @@
 # David Bowman - Personal Website
 
-A lightweight static personal website for David Bowman, AI Engineer at Elixirr Digital.
+A lightweight static personal website for David Bowman, an AI engineer and product builder in Cape Town.
 
 The site is designed as a client-facing personal profile: it introduces David's current AI engineering work and interests, while preserving an archive of his previous mathematical writing, seminars, and workshops.
 
@@ -8,7 +8,7 @@ The site is designed as a client-facing personal profile: it introduces David's 
 
 - Present current, controlled information about David Bowman for search engines and AI summaries.
 - Give clients and potential clients a friendly, professional picture of David's work style and capabilities.
-- Describe AI engineering interests in general terms without disclosing protected client or Elixirr Digital IP.
+- Describe AI engineering interests in general terms without disclosing protected client or employer IP.
 - Keep mathematical background visible under a clear "Past Life As A Mathematician" heading.
 
 ## Planned Overhaul (2026)
@@ -80,7 +80,7 @@ php -S localhost:8000
 
 The homepage includes:
 
-- A descriptive page title: `David Bowman | AI Engineer at Elixirr Digital`.
+- A descriptive page title: `David Bowman | AI Engineer and Product Builder`.
 - A meta description with current role, AI engineering focus, and mathematical background.
 - Open Graph metadata for link previews.
 - JSON-LD `Person` schema for machine-readable profile information.
